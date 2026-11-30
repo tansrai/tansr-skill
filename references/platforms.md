@@ -21,8 +21,8 @@ Node SDK 不打包进浏览器或手机。原生端共享业务合同和后端�
 
 | 平台 | 公共发行证据与可取得示例 | 当前差异 |
 | --- | --- | --- |
-| Node/Web 后端 | [公开 Serve Demo](https://download.tansr.com/demo/android/serve-demo.zip)，随包锁为 Serve `0.15.0` / API client `0.4.0`；[SDK 文档](https://docs.tansr.com/sdk/api/) | `/api` 通过公开 `@tansr/api-client/api`；不要复制旧 `/v2` fetch 示例作为新默认 |
-| Electron | [官方组合 ZIP](https://download.tansr.com/demo/electron/electron.zip)，含 `electron-demo.zip` 和 `token-server.zip`；公开包锁 SDK `0.17.0`、Electron `44.1.0` | 本地新 Demo 基线 SDK `0.18.1` 尚未体现在该公开组合包；独立单包/Windows 便携地址本次为 404 |
+| Node/Web 后端 | 最新 npm 基线为 `@tansr/serve@0.17.0` / `@tansr/api-client@0.6.0` / `@tansr/protocol@0.4.0`（本 Skill 附无盘 `serve-starter@0.2.0`）；历史[公开 Serve Demo](https://download.tansr.com/demo/android/serve-demo.zip)仍锁旧 `0.15.0` / `0.4.0`；[SDK 文档](https://docs.tansr.com/sdk/api/) | `@tansr/serve >= 0.16.0` 已收口为无盘形态，退役 `createServeAgentSessionStore({ dir })`；`/api` 通过公开 `@tansr/api-client/api`（`API_MANIFEST_REVISION = 22`），不要复制旧 `/v2` fetch 示例作为新默认 |
+| Electron | 历史[官方组合 ZIP](https://download.tansr.com/demo/electron/electron.zip)（公开包锁 SDK `0.17.0`、Electron `44.1.0`）；本仓外最新本地分发包已于 2026-11-29 基于公开 `@tansr/sdk@0.23.0` + Electron `44.0.0` 重建 | 若从公网历史 `electron.zip` 起步须先核锁与版本差异；新开发或升级至 `@tansr/sdk@0.23.0` 时已原生包含 TPB-01 工具失败文案展示、Main/Fast 模型选择器与 `handoffSession` |
 | Android | Maven Central 的 [core](https://repo1.maven.org/maven2/com/tansr/sdk/core/maven-metadata.xml)、[client](https://repo1.maven.org/maven2/com/tansr/sdk/client/maven-metadata.xml)、[compose](https://repo1.maven.org/maven2/com/tansr/sdk/compose/maven-metadata.xml)、[receiver-android](https://repo1.maven.org/maven2/com/tansr/sdk/receiver-android/maven-metadata.xml) 已有 `0.5.0`；[官方 Demo](https://download.tansr.com/demo/android/android-demo.zip) | Demo 仍锁 `0.4.0` 三模块，附 `0.4.0-demo.3` Debug APK；不能称为 `0.5.0` Demo 或 SDK2 全能力验收 |
 | iOS | [公开二进制 SPM `0.3.0`](https://github.com/tansrai/tansr-ios-spm/releases/tag/0.3.0)；[官方 Demo](https://download.tansr.com/demo/ios/ios-demo.zip) | Demo 随包三个 XCFramework 的 SHA256 与该 Release 逐一相同；本地 Swift 主线的 SDK2/UAPI 增量不在这份发行物中 |
 | 原生鸿蒙 | [SDK ZIP](https://download.tansr.com/demo/harmony/harmony-sdk.zip) / [Demo ZIP](https://download.tansr.com/demo/harmony/harmony-demo.zip)，随包 `@tansr/harmony` HAR `0.1.0` | 无公共 OHPM 发布；旧公共 HAR 与新本地 HAR 同版本号但字节不同，必须核摘要，不靠 `0.1.0` 名称认能力 |
@@ -31,7 +31,7 @@ Node SDK 不打包进浏览器或手机。原生端共享业务合同和后端�
 
 ### Node 与 Web
 
-公开 npm 基线为 `@tansr/sdk@0.18.1`、`@tansr/serve@0.15.0`、`@tansr/cli@0.10.2`，运行环境 Node `>=22.19`；实际依赖按 `compatibility.json` 与正式 registry 再核对。CLI 是可选的交互宿主，不是 Web/手机接入的前置安装。
+公开 npm 基线为 `@tansr/sdk@0.23.0`、`@tansr/serve@0.17.0`、`@tansr/cli@0.14.0`（Linux x64/arm64 SEA `0.14.0` 已上架 `https://bash.tansr.com`）、`@tansr/api-client@0.6.0`、`@tansr/protocol@0.4.0`，核心运行环境要求 Node `>=22.19`；实际依赖按 `compatibility.json` 与正式 registry 再核对。CLI 是可选的交互宿主，不是 Web/手机接入的前置安装。
 
 Web 后端若直接嵌入 SDK，UI 调用自己的业务接口，由后端处理用户/租户、工具白名单和会话。需要跨语言/原生消费时使用 Serve，复用公开 ZIP 的 `unified-client`、登录与服务装配，完整合同见 [Serve 与移动端](serve-mobile.md)。浏览器只接自家后端，AppKey、PAT、运维 token 均不下发。
 

@@ -1,5 +1,3 @@
-import path from 'node:path';
-
 export type StarterConfiguration = ReturnType<typeof readConfiguration>;
 const value = (env: NodeJS.ProcessEnv, name: string): string => {
   const candidate = env[name]?.trim() ?? '';
@@ -37,7 +35,7 @@ export function readConfiguration(env: NodeJS.ProcessEnv = process.env, root = p
     loginHost, loginPort: port(env, 'DEMO_LOGIN_PORT', 8787),
     username: value(env, 'DEMO_LOGIN_USER') || 'demo', password: value(env, 'DEMO_LOGIN_PASSWORD'),
     endUserId: value(env, 'DEMO_END_USER') || 'u-alice',
-    cwd: root, storeDir: path.resolve(root, value(env, 'DEMO_STORE_DIR') || '.serve-demo-store'),
+    cwd: root,
     status: { status: 'ok' as const, configured: missingConfig.length === 0, mode: 'platform' as const, missingConfig },
   };
 }

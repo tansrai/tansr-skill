@@ -1,6 +1,6 @@
 # Node / Electron SDK
 
-正式发行基线（2026-10-07 核实）：SDK **0.18.1**、Serve **0.15.0**，均要求 Node.js ≥ 22.19。新工程精确锁版本并保存锁文件；已有项目先核对实际安装包 `package.json` 的 `exports` / `types`，再验证升级。SDK 根入口和 `./extensions` 是公开路径；不要猜包内文档或导入私有内核。
+正式发行基线（2026-11-30 核实）：SDK **0.23.0**、Serve **0.17.0**、Protocol **0.4.0**，均要求 Node.js ≥ 22.19。新工程精确锁版本并保存锁文件；已有项目先核对实际安装包 `package.json` 的 `exports` / `types`，再验证升级。SDK 根入口和 `./extensions` 是公开路径；不要猜包内文档或导入私有内核。
 
 ## 一次选一种模型来源
 
@@ -18,7 +18,7 @@ token 来自应用自己的服务端：校验自己的登录态 → 从服务端
 
 1. 主动确认是否已有平台应用，已有就复用；获取入口、一次显示 Key、服务端本机录入与助手协助检查见[产品使用](use.md#把自己的应用接到平台)。核对应用归属、平台类型与模型/能力配置，在受控后端按选定工程实际读取的字段配置：token-server / Serve 使用 `TANSR_APP_KEY_ID` / `TANSR_APP_KEY`，Web 起步工程使用 `TANSR_APP_ID` / `TANSR_APP_KEY`；`TANSR_APP_ID` 与 `TANSR_APP_KEY_ID` 均填写目标应用创建弹窗或详情展示的 `ApiKeyId`（App ID），只是模板字段名不同，不能将该标识填作 App Key。日常不索取聊天密钥，不要求另购供应商 key。必要回显的例外和轮换提醒沿同一指南，不扩张为客户端可保存长期密钥。真实调用前核对该应用所属钱包、授权与费用范围，已有授权不重复询问。
 2. 优先复用已有受控后端、登录与业务 API；移动端走 Serve 的平台工厂。缺少必要后端时，由助手按[前后端交付](build.md#把所需后端一起交付)建立并接通，Electron 可复用[官方 token-server 工程](platforms.md#electron)。只有需要自行在 Node 后端换票时，使用发布包已导出的 `@tansr/serve` **`createAppTokenMinter`**，复用签名、缓存与错误分类，不手写一份签名算法。这只需库，不要求另起 Serve HTTP 服务。已有换票模块先复用；新增依赖前核对目标版本导出并使用项目包管理器。
-3. 下列服务端模块适用于一次短任务（Serve 0.15.0）。`verifiedUser` 必须来自已有登录中间件，不能从请求正文/自报用户头构造。它返回 SDK 来源，仍需接业务工具、事件和收尾。
+3. 下列服务端模块适用于一次短任务（Serve 0.17.0）。`verifiedUser` 必须来自已有登录中间件，不能从请求正文/自报用户头构造。它返回 SDK 来源，仍需接业务工具、事件和收尾。
 
 ```js
 import { createAppTokenMinter } from '@tansr/serve';
@@ -54,9 +54,10 @@ export async function sourceForUser(verifiedUser) {
 
 - `await createSession(options)` 提供跨轮会话；`query()` 是单轮生成器，`runAgent()` 是需自备 `client`、`ResolvedModel`、`IRToolDef[]` 与 `executor` 的低阶入口。`runAgent` 不接受 `{ builtin, custom }` 工具装配形，省略执行器会返回 `unknown_tool`。普通应用优先会话。
 - 明确写 `tools: { builtin: [...], custom: [...] }`。省略 tools 会装配允许的默认工具，不适合无意中给业务应用增加文件/命令权限。`defineTool` 连接实际业务函数，参数和资源归属在函数内校验。
-- `readOnly: true` 是声明，不是无条件许可。安全的只读函数可用精确 `permission.rules.allow`；需要确认的操作接 `permission.askUser`，无桥时 ask 被拒绝。不要用全局 bypass 修“工具不执行”。
-- `permission.mode` 表示宿主自管裁决；与显式 `adjudication` 同时使用会冲突。令牌路径通常保留平台裁决配置。
+- `readOnly: true` 是声明，不是无条件许可。安全的只读函数可用精确 `permission.rules.allow`，或在 `defineTool` 中声明可选 `permission: 'inherit' | 'allow' | 'ask'`（0.20.0 起，拒绝规则、硬安全与应用能力边界仍优先）；需要确认的操作接 `permission.askUser`，无桥时 ask 被拒绝。不要用全局 bypass 修“工具不执行”。
+- `permission.mode` 表示宿主自管裁决；与显式 `adjudication` 同时使用会冲突。令牌路径默认消费平台 `main` / `fast` / `adjudicator` 三角色主备与双槽裁决策略（0.20.0 起），配置刷新保留累计已用预算且不复活显式关闭的裁决。
 - 媒体工具需要实际能力和模型支持，再显式选择 `imageGen`、`videoGen`、`speechToText`、`textToSpeech`。没有能力时诚实报配置依赖，不偷偷换实现或重建收费产物。
+- 扩展能力（0.21.0–0.23.0）：跨会话交接可用 `handoffSession` / `buildHandoffSeedMessage` / `readHandoffProvenance` 并经可选 `workState`（`pinnedAnchors` / `openTodos`）迁移工作态而不改写父历史；大批工具可声明可选 `deferred` 配合 BM25 延迟发现、`ToolResult.structuredData` 双通道输出；多步编排可按需使用 `AgentControl` 与 `Task` 的 `chain` / `tasks`（仍受同源权限与 `MAX_SUBAGENT_DEPTH = 2` 约束）。
 - 业务角色用 `system`，宿主补充用 `systemAppend`，普通任务用 `send()`。平台默认 fallback 下显式 system（包括 `[]`）替换平台业务段；prepend 策略保留平台段。下一轮刷新平台角色，当前轮保持原快照；提示词不授予权限。
 - 运行时 skills 与 MCP 仅按业务需要装配；不能假定 SDK 自动扫描用户技能目录。`trustProjectHooks` 默认关闭，不因复制工程就自动授权项目 hooks。
 
@@ -64,7 +65,7 @@ export async function sourceForUser(verifiedUser) {
 
 首轮发送前挂好事件消费者。事件平铺，通过 `event.type` 判断；`seq` 在同会话内单调。多消费者独立广播；晚订阅不保证已有历史齐全。
 
-处理 `msg.text.delta`、`turn.completed`、`turn.aborted` 和 `turn.error`。`turn.completed` 只表示轮结束，仍须看 reason：`completed` / `structured_output` 与 `max_turns` / `max_tool_rounds` / `stop_hook_limit` 等并不等价。不能只看事件名字就显示任务成功。`turn.error.recoverable === true` 是通知，不能直接当本轮失败；工具错误也可能由模型继续处理。不存在通用 `turn.failed` 事件。未知事件/新增字段容忍，不按封闭枚举炸掉连接。
+处理 `msg.text.delta`、`turn.completed`、`turn.aborted` 和 `turn.error`。`turn.completed` 只表示轮结束，仍须看 reason：`completed` / `structured_output` 与 `max_turns` / `max_tool_rounds` / `stop_hook_limit` 等并不等价。不能只看事件名字就显示任务成功。自 `0.23.0`（`@tansr/protocol@0.4.0`，contract-v0.31）起，`turn.aborted` 的 `reason` 新增 `'overloaded'`，表示轮内因确定未执行的容量拒绝而终止（与 `'internal_error'` 区分，可按退避策略重试）；对 `TerminalReason` 做穷尽 `switch` 的 TypeScript 调用方须补齐 `'overloaded'` 分支。`turn.error.recoverable === true` 是通知，不能直接当本轮失败；工具错误也可能由模型继续处理。不存在通用 `turn.failed` 事件。未知事件/新增字段容忍，不按封闭枚举炸掉连接。
 
 完整界面优先 `createSessionView(session)` 提供的消息、工具卡、用量和 notices；用户输入须在 `send()` 同时调用 `view.appendUserMessage()` 入账。Web 可由 Node 后端投影，再用 SSE 传安全视图；不能把完整 SDK 当浏览器包。`createNarrator` 可生成调试叙述。自行拼文本还要正确处理 `msg.retracted`，不能将已撤回内容留作最终结果。轮终事件后先 `await session.idle()` 再读最终 `messages()`，事件送达不充当历史就位屏障。单轮 `query()` 的返回结果要用生成器最终 `next().value` 获取，`for await` 不保留 return 值。
 
@@ -82,6 +83,6 @@ export async function sourceForUser(verifiedUser) {
 
 `budget.maxTotalTokens` 是跨币种的 token 上限；`maxUsd` 仅对 USD 计价出数，不能用它保证 CNY 钱包费用。不要为优化缓存发付费保活请求。内核已有模型重试/fallback，业务变更不能未经幂等分析再套自动重试。
 
-存储版本 2 支持媒体产物；升级前核对所有写同目录的版本和备份。SDK 0.17.0 → 0.18.1 的根运行时导出与本参考使用的核心声明保持，存储增加可选 `attachmentCheckpoints` 承诺；自建 store 未实现原子附件保存就不声明该位。静态签名兼容不替代目标应用回归。恢复会话、压缩、检查点、同轮输入、MCP 收尾等仅在任务涉及时打开专题文档。
+本地持久化自 `0.20.0` 起新增 `openSessionStorageStore`（`session-log-v1` 段日志与格式 5 冷归档，旧 `legacy` 目录只读与恢复兼容）；挂载冷层并调用 `delete` 时使用 `0.20.1+`（`0.23.0` 已包含退休清单发布与 custody 锁释放）。记忆召回生命周期（`0.23.0`）提供 `invalidateTopicIndex()` 写后轻量刷新、`recallAdmissionStats()` 只读准入统计、可选 `anchorVerification` 开关与 `MemoryConsolidationHost.readPressure()` 宿主压力读数。升级前核对所有写同目录的版本和备份，静态签名兼容不替代目标应用回归。恢复会话、压缩、检查点、同轮输入、MCP 收尾等仅在任务涉及时打开专题文档。
 
 来源：[API](https://docs.tansr.com/sdk/api/) · [平台装配](https://docs.tansr.com/sdk/platform-bundle/) · [事件](https://docs.tansr.com/sdk/sessions-and-events/) · [系统提示词](https://docs.tansr.com/sdk/system-prompts/) · [恢复](https://docs.tansr.com/sdk/checkpoints/) · [同轮输入](https://docs.tansr.com/sdk/midturn-input/) · [生命周期](https://docs.tansr.com/sdk/lifecycle/)

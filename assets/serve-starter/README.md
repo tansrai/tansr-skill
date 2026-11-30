@@ -22,7 +22,8 @@ npm run login
 | `DEMO_LOGIN_USER` / `DEMO_LOGIN_PASSWORD` | `demo` / 本地生成密码。原示例为一个用户的登录服务。 |
 | `DEMO_END_USER` | `u-alice`，登录票对应用户。 |
 | `DEMO_SERVE_ONLY` | 固定为 `1`，其他值明确拒绝。 |
-| `DEMO_STORE_DIR` | `.serve-demo-store`，相对本项目的正式 Serve 会话存储目录。 |
+
+**无盘起步边界（`@tansr/serve >= 0.16.0`）**：自 `0.16.0` 起，Serve 已退役本机目录会话存储（旧 `createServeAgentSessionStore({ dir })` 与 `DEMO_STORE_DIR` 均已停用）。本起步工程默认以无盘内存形态运行（不写本地会话卷，跨重启恢复返回 `409 resume_unavailable`）；生产环境如需跨重启持久化，请显式接入 `terminal` 或 `cloud` 事务持久化后端（如 `createPlatformServeArchiveHost` 与 `createSharedSqlSessionPersistence`）。
 
 本 starter 仅允许 `127.0.0.1` / `::1` 监听。需要远程或真机连接时应另行接入 HTTPS 代理、访问控制与正式用户系统。身份 API 同时校验 Host 和 Origin：Host 必须是回环 authority 且端口与当前服务一致；浏览器 Origin 在场时必须属于同一服务。Node/原生客户端不发 Origin 的原合同保留。跨端口网页需同源代理接线，并由代理核验浏览器来源再按受信后端地址转发；不能直接透传外站 Origin。此边界用于阻止 DNS rebinding 与跨站请求，身份仍由原登录票验证。本 starter 保留正式 Demo 的登录票和刷新合同，不代替产品账号管理。
 

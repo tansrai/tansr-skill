@@ -1,6 +1,6 @@
 # 产品定位与接入选择
 
-核对日期：2026-10-07。先根据用户任务选形态，再查该形态的实际发行；版本、来源与验证状态见 [compatibility.json](../compatibility.json)。以下是开发使用参考，不是套餐或性能承诺。
+核对日期：2026-11-30。先根据用户任务选形态，再查该形态的实际发行；版本、来源与验证状态见 [compatibility.json](../compatibility.json)。以下是开发使用参考，不是套餐或性能承诺。
 
 ## 产品在应用里负责什么
 
@@ -27,13 +27,13 @@ Tansr 的核心是嵌入应用的 Agent Harness：把模型请求、工具调用
 | Electron 桌面应用 | 主进程用 SDK，IPC 向界面发送投影 | appkey 不打进安装包；服务端给主进程换短期令牌 |
 | Web 多用户应用、移动端服务 | 新 Node/Web 采用 `@tansr/serve` 的统一 `/api`，或在现有后端安全嵌入 SDK | 自有登录鉴权、按用户分域、持久化；旧原生客户端按发行包核对 legacy 合同 |
 | Android / iOS / 鸿蒙 | 官方薄客户端连接自有 Serve | 手机不运行 Node 内核、不持平台 appkey/app_user |
-| 单运维方脚本控制 | CLI `serve`，入口及能力按所选发行合同核对 | 共用运维 Bearer 不是终端用户登录体系；不把旧 `/v1` 示例当新默认 |
+| 单运维方脚本控制 | CLI `serve`（`--v2 --host-module <绝对路径.cjs> --host-module-sha256 <sha256>`），入口及能力按所选发行合同核对 | `0.11.0+` 已退役无宿主模块的裸起形态；共用运维 Bearer 不是终端用户登录体系，不把旧 `/v1` 示例当新默认 |
 
 已有后端能满足需求就直接复用；不为所有项目强制新增 Serve。CLI `serve --v2` 的共享 Bearer 与自报用户头适合受控联调，不能直接暴露给不可信终端作为用户身份体系。
 
 ## 版本基线与已知资料差异
 
-2026-10-07 核对公开 npm 元数据及精确 tarball（SHA512 已验证）：`@tansr/sdk 0.18.1`、`@tansr/serve 0.15.0`、`@tansr/cli 0.10.2`，三包要求 Node.js ≥ 22.19。Node SDK 为 ESM。这里说明已发行包，不把本地主线未发行能力写为可用。现有项目不自动升级。
+2026-11-30 核对公开 npm 元数据及精确 tarball（SHA512 与逐字节回读已验证）：`@tansr/sdk 0.23.0`、`@tansr/serve 0.17.0`、`@tansr/cli 0.14.0`（Linux x64/arm64 SEA 同版上架 `https://bash.tansr.com`）、`@tansr/api-client 0.6.0`（`latest` / `next` 同指）、`@tansr/protocol 0.4.0`，核心包要求 Node.js ≥ 22.19。Node SDK 为 ESM。这里说明已发行包，不把本地主线未发行能力写为可用。现有项目不自动升级。
 
 - 快速开始、公开 Demo 与正式包版本可能不同；必须对照工程锁文件、该版本 exports/types 和实际协议核实。新文档不能自动证明旧 Demo 支持新的路由。
 - 官网与账号帮助页列出的套餐名称、并发和应用额度不同。不要把静态表写死；打开实时套餐页，购买前看服务端报价和个人/组织归属。

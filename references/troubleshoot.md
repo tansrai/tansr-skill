@@ -6,13 +6,13 @@
 
 | 用户看到的现象 | 下一动作与判断方式 |
 | --- | --- |
-| 不知道运行哪个 Skill 安装命令 | 当前没有已发行并验收的安装器，按[助手准备](assistant-setup.md)检查手动准备或官方导入入口。不要尝试猜测的 npx 包名。 |
+| 不知道运行哪个 Skill 安装命令 | 使用公开 `@tansr/skill` 安装入口：先 `npm view @tansr/skill dist-tags` 核实当前已发布版本，再按[助手准备](assistant-setup.md)执行 `npx --yes @tansr/skill@<已核版本> hosts` / `preview` / `install`。不要猜测未核实版本号。 |
 | Codex 找不到 Tansr Skill | 确认所打开项目内有 `.agents/skills/tansr/SKILL.md`，且没有多套一层目录；检查该文件的 name/description 和引用资源。官方会自动检测变化，仍不出现时可由用户重启并重试。不要覆盖已有同名目录或全局配置。 |
 | Codex 有同名技能，不知读了哪份 | 对照选择器和助手实际读取的文件路径，先确认目标版本；同名项不保证合并。保留用户原文件，再处理自己管理的副本。 |
 | WorkBuddy 导入失败或看不到技能 | 使用实际技能面板的本地导入入口，记录宿主版本和界面给出的格式要求。目录、完整包格式及外部文件重载尚未核实，不能通过写入猜测目录、改名为 skill.yml 或重装助手假装修复。 |
 | 文件已复制，助手却没用它 | 分别核实文件存在、宿主可发现、实际读取并使用三个状态。用一个相关任务显式选择技能；还未调用就写“待验证”。 |
 | 应用能打开，但回答来自示例数据 | 查看页面模式与后端实际来源；离线结果只证明演示流程。按[产品使用](use.md)配置自己的平台应用，完成获准的真实验证；不隐藏离线标记。 |
-| 刚安装 SDK，示例就报接口不存在 | 检查项目实际安装版本、锁文件与发布包 exports/types。本次发行基线为 SDK 0.18.1、Serve 0.15.0；先确定示例是否匹配，不直接升级或删除锁文件。 |
+| 刚安装 SDK，示例就报接口不存在 | 检查项目实际安装版本、锁文件与发布包 exports/types。本次发行基线为 SDK 0.23.0、Serve 0.17.0、API Client 0.6.0、Protocol 0.4.0；先确定示例是否匹配，不直接升级或删除锁文件。 |
 | README 中的模板命令还不存在 | 先检查实际 `package.json` 与模板实施状态，补齐代码和启动说明后再运行；模板尚未验收不能记录成用户环境故障。 |
 
 ## 按实际运行证据定位
@@ -37,7 +37,11 @@ CLI 从 `tansr doctor --json` 开始；SDK 从装配异常或运行事件开始�
 | 429 + `detail.scope: 'plan'` / `plan_concurrency_exceeded` | 套餐额度类；展示稍后重试与开发者核对入口，不套自动重试循环、不强推升档 |
 | 普通 `rate_limited` / 瞬态 5xx | 尊重 Retry-After 与有限退避，先确认内核已有重试；结果未知的业务写入或收费产物不要直接重放，先查询实际结果 |
 | 日/月配额触顶 | 等窗口或由用户调整资源；不是短时间反复请求能解决 |
-| Serve 503 | 分清 `overloaded` 本机准入、`upstream_unavailable` 上游、`draining` 停机；别都算网络抖动 |
+| Serve 503 | 分清 `overloaded` 本机/存储容量准入（带 `Retry-After` 与 `detail{scope,reason}`，可按退避重试）、`upstream_unavailable` 上游、`draining` 停机；别都算网络抖动 |
+| `turn.aborted` 且 `reason === 'overloaded'`（CLI 退出码 `3`） | 0.14.0 / 0.17.0 / 0.23.0 起，轮内确定未执行的容量拒绝不再记为 `internal_error`；按退避策略重试，不把容量过载当程序崩溃 |
+| `409 reconciliation_required` 或 `turn.error{ errorKind: 'reconciliation_required' }` | 归档原提交退避重放用尽、提交结果未知或轮末 owner 所有权失回；停止盲目重放，经续办或冷恢复对账后再受理 |
+| `unsupported_capability`（调用 `createServeAgentSessionStore({ dir })`）或 `tansr serve` 退出码 `5` | `@tansr/serve >= 0.16.0` 与 CLI `>= 0.11.0` 已退役 Serve 本机目录存储与裸起形态：库面开发起步省略 `store`（无盘内存）或显式接入 `terminal`/`cloud` 事务持久化后端；CLI 须传 `--v2 --host-module <绝对路径.cjs> --host-module-sha256 <sha256>` |
+| CLI 状态栏 `credential_missing` 或启动进入凭据恢复页 | 0.13.3 / 0.14.0 起，本机凭据被服务端拒绝时已自动清理死凭据缓存并保留会话历史；按引导执行 `tansr init --fresh` 重登即可 |
 | `resume_unavailable` | 未接正确 store；连接工厂存储与 v2.store，不假建空会话替代 |
 | `session_store_corrupted` / `store_corrupted` | 保留原卷与错误证据，检查多进程共盘/版本混写；有备份再制定修复，不自动删历史 |
 | `session_archived` | 平台侧归档，不能将其当普通 SSE 闪断；说明恢复限制，按需新建 |

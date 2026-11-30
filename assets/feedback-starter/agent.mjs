@@ -52,7 +52,10 @@ export async function runFeedback(source, write = text => process.stdout.write(t
       if (event.type === 'turn.error' && !event.recoverable) {
         throw new Error('调用失败；请检查模型配置、余额和网络，然后重试。');
       }
-      if (event.type === 'turn.aborted') throw new Error('任务已中止或超时；请核对取消操作、网络与执行限制。');
+      if (event.type === 'turn.aborted') {
+        if (event.reason === 'overloaded') throw new Error('调用失败：服务当前容量过载，请稍后退避重试。');
+        throw new Error('任务已中止或超时；请核对取消操作、网络与执行限制。');
+      }
       if (event.type === 'turn.completed') {
         completed = ['completed', 'structured_output'].includes(event.reason);
         if (!completed) throw new Error('任务未完成：执行轮达到限制或提前结束。');

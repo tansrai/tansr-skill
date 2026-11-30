@@ -118,6 +118,9 @@ export async function analyze(input: AgentInput): Promise<RunResult> {
         if (event.detail?.scope === 'plan' || kind === 'billing') throw new ProductError('account_limit', '账户余额或套餐额度不足，请在控制台核对后重试。', 502);
         throw new ProductError('model_failed', '模型调用失败，请核对模型授权、账户余额和网络后手动重试。', 502);
       } else if (event.type === 'turn.aborted') {
+        if (event.reason === 'overloaded') {
+          throw platformError ?? new ProductError('overloaded', '服务当前容量过载，本次未执行业务写入，请稍后重试。', 503);
+        }
         throw platformError ?? aborted();
       } else if (event.type === 'turn.completed') {
         if (!['completed', 'structured_output'].includes(event.reason)) throw new ProductError('incomplete_turn', '任务触及执行限制，未完成分析。');

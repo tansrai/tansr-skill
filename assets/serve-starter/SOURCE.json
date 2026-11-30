@@ -72,33 +72,33 @@
   "unchangedFiles": [
     "auth.ts",
     "execution-policy.ts",
-    "package-lock.json",
     "tsconfig.json",
     "shutdown.ts"
   ],
   "adaptedFiles": {
     "agent-real.ts": "Platform service only, no smoke prompt. SIGINT/SIGTERM use original createDemoShutdown drain + settleResources and preserve failures.",
     "launch.mjs": "Original package-local env isolation retained; removed automatic dependency updates and app-credential startup precondition.",
-    "package.json": "Preserved original name/version/dependencies/devDependencies/engines. Removed unused client/audio/updater scripts; added single-worker local tests.",
+    "package.json": "Upgraded to 0.2.0 with @tansr/serve >=0.17.0 and @tansr/api-client >=0.6.0. Removed unused client/audio/updater scripts; kept single-worker local tests.",
+    "package-lock.json": "Regenerated from official npm registry locking @tansr/serve@0.17.0 and @tansr/api-client@0.6.0.",
     "configure.mjs": "Creates missing .env and fills only uniquely assigned empty local secrets. Rejects duplicates/ambiguous syntax before any write; preserves short or placeholder existing secrets and reports configuration_not_ready without rotating them. CLI exits nonzero without a ready message on rejection.",
     "developer-login.ts": "Original login/refresh contract plus GET /configuration; Host/Origin rejection uses existing forbidden code before ticket issuance or refresh consumption.",
     "login-server.ts": "Original login server assembly plus safe configuration status.",
-    ".env.example": "Platform values may be empty. Local generated auth and explicit serve-only defaults.",
+    ".env.example": "Platform values may be empty. Local generated auth and explicit serve-only defaults; retired local DEMO_STORE_DIR removed per diskless Serve 0.16.0+.",
     ".gitignore": "Original excludes retained; additionally ignore .env.tansr-configure-*.tmp and .tansr-configure.lock from shared project configuration."
   },
   "addedFiles": {
-    "README.md": "Runnable setup, env contract and front/backend wiring.",
+    "README.md": "Runnable setup, env contract, diskless startup boundary and front/backend wiring.",
     "configuration.ts": "Shared local validation: loopback IP listeners only, platform HTTPS root URL (HTTP allowed only for loopback), no URL credentials/query/hash; field-name-only status.",
     "LICENSE": "Full Tansr MIT text from skill repository LICENSE.",
-    "server.ts": "Minimal public factory/store/startServer assembly derived from official agent-real.ts. Missing config uses upstream_unavailable; failed local request guard returns null from public v2.authenticate (original unauthorized response).",
+    "server.ts": "Minimal diskless public factory/startServer assembly derived from official agent-real.ts (omits retired local directory store; memory-only until explicit terminal/cloud transactional persistence is attached). Missing config uses upstream_unavailable; failed local request guard returns null from public v2.authenticate (original unauthorized response).",
     "starter.test.mjs": "OS temporary fixtures and real loopback TCP; covers original auth/configuration behavior, DNS rebinding/foreign Origin denial, and byte-preserving configure rejection for duplicate/ambiguous/invalid existing values. No paid platform or model traffic.",
     "SOURCE.json": "Source provenance and changes.",
-    "local-request.ts": "Local authority and same-service Origin guard. Public Serve 0.15.0 has no Host/Origin option; the guard runs through its existing v2.authenticate hook and original login handlers."
+    "local-request.ts": "Local authority and same-service Origin guard. Guard runs through existing v2.authenticate hook and original login handlers."
   },
-  "dependencyPolicy": "Original package-lock.json is byte-identical. npm ci consumes public npm registry packages; no private source imports and no automatic version update.",
+  "dependencyPolicy": "package-lock.json is regenerated from official npm registry for @tansr/serve@0.17.0 and @tansr/api-client@0.6.0; npm ci consumes public npm registry packages with no private source imports and no automatic version update.",
   "lockedRuntime": {
-    "@tansr/serve": "0.15.0",
-    "@tansr/api-client": "0.4.0",
+    "@tansr/serve": "0.17.0",
+    "@tansr/api-client": "0.6.0",
     "tsx": "4.23.1"
   },
   "exclusions": [

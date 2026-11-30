@@ -247,14 +247,14 @@ test('new tracked installer modules cannot silently expand the public package', 
 
 test('release and shipped template/runtime versions must match the compatibility facts', async t => {
   const f = await fixture(t);
-  await writeFile(join(f.root, 'release.json'), JSON.stringify({ ...release, skillVersion: '0.2.0' }));
+  await writeFile(join(f.root, 'release.json'), JSON.stringify({ ...release, skillVersion: '9.9.9' }));
   await assert.rejects(buildInstaller({ sourceRoot: f.root }), /skill version differs/);
   await writeFile(join(f.root, 'release.json'), JSON.stringify({ ...release, runtimeBaselines: [] }));
   await assert.rejects(buildInstaller({ sourceRoot: f.root }), /template\/runtime versions differ/);
   await writeFile(join(f.root, 'release.json'), JSON.stringify(release));
   const pkgPath = join(f.root, 'assets/product-starter/package.json');
   const pkg = JSON.parse(await readFile(pkgPath, 'utf8'));
-  pkg.version = '0.2.0';
+  pkg.version = '9.9.9';
   await writeFile(pkgPath, JSON.stringify(pkg));
   await assert.rejects(buildInstaller({ sourceRoot: f.root }), /Template package differs/);
 });

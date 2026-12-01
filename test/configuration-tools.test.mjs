@@ -407,7 +407,7 @@ async function backendFixture(t, type, text, originalName = false) {
   const pkg = {
     name: originalName ? type === 'serve' ? 'tansr-standalone-serve-demo' : 'tansr-example-token-server' : 'renamed-generated-backend',
     scripts: { start: type === 'serve' ? 'node launch.mjs start' : 'node launch.mjs' },
-    dependencies: type === 'serve' ? { '@tansr/serve': '0.17.0', '@tansr/api-client': '0.6.0', tsx: '4.23.1' } : { express: '5.2.1' },
+    dependencies: type === 'serve' ? { '@tansr/serve': '0.18.0', '@tansr/api-client': '0.7.0', tsx: '4.23.1' } : { express: '5.2.1' },
   };
   await writeFile(join(root, 'package.json'), JSON.stringify(pkg));
   if (!originalName) await writeFile(join(root, 'tansr-project.json'), JSON.stringify({ template: type }));

@@ -2,7 +2,7 @@
 
 让你熟悉的编程助手，帮你把想法做成 AI 产品：选择助手安装 Skill，再描述产品需求。Skill 提供开发指引、SDK / Serve 接入资料和起步工程；安装本身不创建账号、不调用模型、不部署应用。
 
-**本说明对应 `0.2.0`。** 本版同步对齐 `REL-20261128-1` 公开运行基线（`@tansr/sdk@0.23.0`、`@tansr/serve@0.17.0`、`@tansr/cli@0.14.0` 含 Linux SEA、`@tansr/api-client@0.6.0`、`@tansr/protocol@0.4.0`），升级全部起步模板依赖锁，并将 `serve` 起步工程适配至 `@tansr/serve >= 0.16.0` 无盘架构。历史 `0.1.5` 不可安装且已标 deprecated。下文统一使用该精确版本，执行前须确认 registry 已提供 `0.2.0`；精确版本与可变标签以 [npm 实际记录](https://www.npmjs.com/package/@tansr/skill)为准，发行前现行已发布版仍为 `0.1.6`。历史发行与宿主证据见[第三阶段回执](https://github.com/tansrai/tansr-skill/blob/main/doc/S3-实施回执.md)，安装文件不等于助手已加载。
+**本说明对应 `0.2.0`。** 本版同步对齐 `REL-20261201-1` 公开运行基线（`@tansr/sdk@0.24.0`、`@tansr/serve@0.18.0`、`@tansr/cli@0.15.0` 含 Linux SEA、`@tansr/api-client@0.7.0`、`@tansr/protocol@0.5.0`），升级全部起步模板依赖锁，在 `token-server-starter` / `product-starter` / `feedback-starter` 同步 TUC 按轮授权、用量控制与受控中止语义，并将 `serve` 起步工程保持为 `@tansr/serve >= 0.18.0` 无盘架构。历史 `0.1.5` 不可安装且已标 deprecated。下文统一使用该精确版本，执行前须确认 registry 已提供 `0.2.0`；精确版本与可变标签以 [npm 实际记录](https://www.npmjs.com/package/@tansr/skill)为准，发行前现行已发布版仍为 `0.1.6`。历史发行与宿主证据见[第三阶段回执](https://github.com/tansrai/tansr-skill/blob/main/doc/S3-实施回执.md)，安装文件不等于助手已加载。
 
 ## 第一步：选择一个助手并安装
 

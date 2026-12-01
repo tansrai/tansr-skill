@@ -58,7 +58,8 @@
     "Add loopback-only configuration readiness and no-credential HTTP startup; protect token/usage with existing authentication then explicit 503.",
     "Use local .env or process configuration without updating dependencies; add real TCP synthetic tests.",
     "Ignore the shared configuration helper temporary credential files (.env.tansr-configure-*.tmp) and its ownership lock (.tansr-configure.lock); .env.example remains distributable.",
-    "Reject non-loopback/wrong-port Host and foreign/null browser Origin before routing to prevent DNS rebinding; native no-Origin clients and the published login/token contract remain supported."
+    "Reject non-loopback/wrong-port Host and foreign/null browser Origin before routing to prevent DNS rebinding; native no-Origin clients and the published login/token contract remain supported.",
+    "REL-20261201-1 TUC upgrade: add per-turn authorization (POST /api/turns/authorize), turn grant revocation (POST /api/turns/:grantId/revoke), end-user usage controls (GET/POST /api/end-users/:endUserId/controls), optional TOKEN_SERVER_ADMIN_SECRET header protection, and real TCP tests (aligned with local tansr-publish/electron/token-server.zip sha256 a7a9ee432ba6cb7c6caf454d1acb3c7d0b287275cc7f1903c12cbf970cb5c989)."
   ],
   "notCopied": [
     ".env",

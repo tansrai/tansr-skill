@@ -8,7 +8,7 @@ const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const skill = await readFile(join(root, 'SKILL.md'), 'utf8');
 if (!/^---\r?\nname: tansr\r?\ndescription: .+\r?\n/m.test(skill)) throw new Error('Invalid skill frontmatter');
 const matrix = JSON.parse(await readFile(join(root, 'compatibility.json'), 'utf8'));
-if (matrix.schemaVersion !== 1 || matrix.packages?.sdk?.version !== '0.23.0' || matrix.packages?.serve?.version !== '0.17.0' || matrix.packages?.cli?.version !== '0.14.0') {
+if (matrix.schemaVersion !== 1 || matrix.packages?.sdk?.version !== '0.24.0' || matrix.packages?.serve?.version !== '0.18.0' || matrix.packages?.cli?.version !== '0.15.0') {
   throw new Error('Compatibility baseline missing or unexpected');
 }
 const paths = [join(root, 'SKILL.md'), ...(await readdir(join(root, 'references'))).filter(file => extname(file) === '.md').map(file => join(root, 'references', file))];

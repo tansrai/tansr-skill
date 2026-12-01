@@ -121,6 +121,12 @@ export async function analyze(input: AgentInput): Promise<RunResult> {
         if (event.reason === 'overloaded') {
           throw platformError ?? new ProductError('overloaded', '服务当前容量过载，本次未执行业务写入，请稍后重试。', 503);
         }
+        if (event.reason === 'authorization_revoked') {
+          throw platformError ?? new ProductError('authorization_revoked', '本轮授权已被应用撤销，请确认授权恢复后整条重放。', 403);
+        }
+        if (event.reason === 'usage_limit_reached') {
+          throw platformError ?? new ProductError('usage_limit_reached', '终端用户用量已达到应用限额，请调整限额后整条重放。', 429);
+        }
         throw platformError ?? aborted();
       } else if (event.type === 'turn.completed') {
         if (!['completed', 'structured_output'].includes(event.reason)) throw new ProductError('incomplete_turn', '任务触及执行限制，未完成分析。');

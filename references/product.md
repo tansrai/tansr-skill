@@ -33,7 +33,7 @@ Tansr 的核心是嵌入应用的 Agent Harness：把模型请求、工具调用
 
 ## 版本基线与已知资料差异
 
-2026-11-30 核对公开 npm 元数据及精确 tarball（SHA512 与逐字节回读已验证）：`@tansr/sdk 0.23.0`、`@tansr/serve 0.17.0`、`@tansr/cli 0.14.0`（Linux x64/arm64 SEA 同版上架 `https://bash.tansr.com`）、`@tansr/api-client 0.6.0`（`latest` / `next` 同指）、`@tansr/protocol 0.4.0`，核心包要求 Node.js ≥ 22.19。Node SDK 为 ESM。这里说明已发行包，不把本地主线未发行能力写为可用。现有项目不自动升级。
+2026-12-02 核对公开 npm 元数据及精确 tarball（SHA512 与逐字节回读已验证）：`@tansr/sdk 0.24.0`、`@tansr/serve 0.18.0`、`@tansr/cli 0.15.0`（Linux x64/arm64 SEA 同版上架 `https://bash.tansr.com`）、`@tansr/api-client 0.7.0`（`latest` / `next` 同指）、`@tansr/protocol 0.5.0`，核心包要求 Node.js ≥ 22.19。Node SDK 为 ESM。这里说明已发行包，不把本地主线未发行能力写为可用。现有项目不自动升级。
 
 - 快速开始、公开 Demo 与正式包版本可能不同；必须对照工程锁文件、该版本 exports/types 和实际协议核实。新文档不能自动证明旧 Demo 支持新的路由。
 - 官网与账号帮助页列出的套餐名称、并发和应用额度不同。不要把静态表写死；打开实时套餐页，购买前看服务端报价和个人/组织归属。

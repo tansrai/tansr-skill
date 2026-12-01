@@ -4,13 +4,13 @@
   "skill": {
     "name": "tansr",
     "version": "0.2.0",
-    "status": "candidate-2026-11-30-rel-20261128-1-sync",
+    "status": "candidate-2026-12-02-rel-20261201-1-sync",
     "license": "MIT",
     "publishedInstaller": {
       "packageName": "@tansr/skill",
       "version": "0.2.0",
       "status": "not-published-candidate-pending-release",
-      "snapshotAt": "2026-11-30T04:50:00.000Z",
+      "snapshotAt": "2026-12-01T17:40:00.000Z",
       "publicationStateIsBuildSnapshot": true,
       "currentRegistry": "https://registry.npmjs.org/@tansr%2fskill",
       "candidateTag": "next",
@@ -21,43 +21,43 @@
       "previousPublishedVersion": "0.1.6"
     }
   },
-  "checkedAt": "2026-11-30",
+  "checkedAt": "2026-12-02",
   "source": {
     "originalCommit": "d103799",
-    "runtimeSourceCommit": "b4b24250f07d579a79856b81e1f2e0f5891e3ea4",
+    "runtimeSourceCommit": "18a5b0145b518a9239fbba3b99b0be6da0654ca4",
     "remote": null,
-    "runtimeDocsCommit": "085b6f4d3c3a93d8b50bc63e78d7863f8bc82c8c",
-    "releaseBatch": "REL-20261128-1"
+    "runtimeDocsCommit": "93a3e5e62abb876beae538380f56b0a444c5936c",
+    "releaseBatch": "REL-20261201-1"
   },
   "packages": {
     "sdk": {
       "name": "@tansr/sdk",
-      "version": "0.23.0",
+      "version": "0.24.0",
       "node": ">=22.19",
       "license": "MIT",
       "registry": "https://registry.npmjs.org/@tansr%2fsdk",
-      "tarball": "https://registry.npmjs.org/@tansr/sdk/-/sdk-0.23.0.tgz",
-      "integrity": "sha512-m9qX2JHzmk62wUkuA11ZWddKe6Tm6gRLy1fyuxMYlSnPaaKLhRvCohdLdQestNdSUxBljRJJ0hqUIv0vxWQPFQ==",
+      "tarball": "https://registry.npmjs.org/@tansr/sdk/-/sdk-0.24.0.tgz",
+      "integrity": "sha512-RREHyz9cTzu0mPxSUHeE0HUltLECbUeKlK0Mq97X2FUfe8QXxdxNcLHeWjP24i6vyI7q82K88i8xMbPu5hTj4Q==",
       "integrityVerified": true
     },
     "serve": {
       "name": "@tansr/serve",
-      "version": "0.17.0",
+      "version": "0.18.0",
       "node": ">=22.19",
       "license": "MIT",
       "registry": "https://registry.npmjs.org/@tansr%2fserve",
-      "tarball": "https://registry.npmjs.org/@tansr/serve/-/serve-0.17.0.tgz",
-      "integrity": "sha512-8DJFOqE8MTHi7nkn09Y6fpQuf0Veho7w2EXgghbABdcS/FG1lJlszkQGu+viv581njZpCbwvy3Mynn00tN3LYw==",
+      "tarball": "https://registry.npmjs.org/@tansr/serve/-/serve-0.18.0.tgz",
+      "integrity": "sha512-NLeRHVdjr5jQ3jIAWAyPO5fmLSVRaglDfmIHuuBVEJP4fOCmZ6nol/SykSwKERU77oIZHbXtjbk2AvgFG8+GJg==",
       "integrityVerified": true
     },
     "cli": {
       "name": "@tansr/cli",
-      "version": "0.14.0",
+      "version": "0.15.0",
       "node": ">=22.19",
       "license": "UNLICENSED",
       "registry": "https://registry.npmjs.org/@tansr%2fcli",
-      "tarball": "https://registry.npmjs.org/@tansr/cli/-/cli-0.14.0.tgz",
-      "integrity": "sha512-thtJchAH7A8VjPZnjGQAmVIfrD5L9fC9Ko6MoYzALTYknGV92tWd0GmRHD4JW/dD4mP7B1PSZUJCcbnvaVknjw==",
+      "tarball": "https://registry.npmjs.org/@tansr/cli/-/cli-0.15.0.tgz",
+      "integrity": "sha512-ZWo0oDbqDMnfShR/F2CEP+P/E4SBjoV5BUPEjPInF9JyRX/4wCjY1BVoPrvlWemoveb0FuPKEhD4oEEJaaadNA==",
       "integrityVerified": true,
       "seaDistribution": {
         "channel": "stable",
@@ -66,18 +66,18 @@
           "linux-x64",
           "linux-arm64"
         ],
-        "sequence": 1795901967747,
+        "sequence": 1796144424961,
         "keyId": "release-signing-v1"
       }
     },
     "apiClient": {
       "name": "@tansr/api-client",
-      "version": "0.6.0",
+      "version": "0.7.0",
       "node": ">=20.3",
       "license": "MIT",
       "registry": "https://registry.npmjs.org/@tansr%2fapi-client",
-      "tarball": "https://registry.npmjs.org/@tansr/api-client/-/api-client-0.6.0.tgz",
-      "integrity": "sha512-rX4LxekeWkk2y/o98ARAY8fkjWRvrSt+dlad2hVN7Fxf86C0PqdxopoXKi3k2z1g8g/PcO+Sp2z7HaDEjperLQ==",
+      "tarball": "https://registry.npmjs.org/@tansr/api-client/-/api-client-0.7.0.tgz",
+      "integrity": "sha512-26DwZWzq2ll+ePuqRJZqUCejz+KGVy2+YD/ieVcwmk821XRFSwIrbGbaKuUsSFCba3x7Rrrs2YyIxxX1OfvP/w==",
       "integrityVerified": true,
       "distTags": [
         "latest",
@@ -86,18 +86,18 @@
     },
     "protocol": {
       "name": "@tansr/protocol",
-      "version": "0.4.0",
+      "version": "0.5.0",
       "node": ">=22.19",
       "license": "MIT",
       "registry": "https://registry.npmjs.org/@tansr%2fprotocol",
-      "tarball": "https://registry.npmjs.org/@tansr/protocol/-/protocol-0.4.0.tgz",
-      "integrity": "sha512-wPkpJEandDir7KiJyDu9x8/FhA9pi1Fjh5VJ+Du4eIks05KpCG3y7y5i7AKG6b8IEq/DdZ9F7A/CcmqSAKMwpg==",
+      "tarball": "https://registry.npmjs.org/@tansr/protocol/-/protocol-0.5.0.tgz",
+      "integrity": "sha512-CezjnF8leAkuDuqF0DdLpyLDCPwRC6p0evP3S84aC5BCHjDLvEV6KWfNbG9+EoOKhA5qPzix/11bDncGNXpFtQ==",
       "integrityVerified": true
     }
   },
   "nativeCliAcceptance": {
     "platform": "windows-x64",
-    "version": "0.14.0",
+    "version": "0.15.0",
     "status": "isolated_registry_install_version_and_linux_x64_arm64_sea_live_updater_smoke_passed",
     "notVerified": [
       "TUI interactive",
@@ -106,7 +106,7 @@
       "macOS SEA",
       "Windows SEA"
     ],
-    "evidence": "archive/REL-20261128-1/readback-verification.json & archive/REL-20261128-1/sea/readback-oss.json"
+    "evidence": "archive/REL-20261201-1/readback-verification.json & archive/REL-20261201-1/sea/readback-oss.json"
   },
   "templates": [
     {
@@ -114,20 +114,20 @@
       "directory": "assets/product-starter",
       "version": "0.2.0",
       "scope": "Single-user loopback Web product; explicit offline or Tansr platform mode",
-      "localRuntime": "clean_install_tests_55_typecheck_lint_build_passed_on_sdk_0.23.0_serve_0.17.0",
-      "livePlatform": "historical_0.18.1_verified_not_rerun_on_0.23.0",
+      "localRuntime": "clean_install_tests_typecheck_lint_build_passed_on_sdk_0.24.0_serve_0.18.0",
+      "livePlatform": "historical_0.18.1_verified_not_rerun_on_0.24.0",
       "liveEvidence": "archive/TPB-01-two-step-product/stage1/live/run-2026-10-07T14-18-36-994Z-6e249333/report.json",
       "liveScope": "One synthetic analysis; two model requests capped at 4000 output tokens each; no retries; prior failed attempts retained; monetary cost not returned",
       "dependencies": [
         {
           "name": "@tansr/sdk",
-          "range": "0.23.0",
-          "version": "0.23.0"
+          "range": "0.24.0",
+          "version": "0.24.0"
         },
         {
           "name": "@tansr/serve",
-          "range": "0.17.0",
-          "version": "0.17.0"
+          "range": "0.18.0",
+          "version": "0.18.0"
         }
       ]
     },
@@ -136,13 +136,13 @@
       "directory": "assets/feedback-starter",
       "version": "1.1.0",
       "scope": "Node tool-loop example; no product UI",
-      "localRuntime": "clean_install_and_offline_sdk_0.23.0_tests_passed",
+      "localRuntime": "clean_install_and_offline_sdk_0.24.0_tests_passed",
       "livePlatform": "not_tested",
       "dependencies": [
         {
           "name": "@tansr/sdk",
-          "range": "0.23.0",
-          "version": "0.23.0"
+          "range": "0.24.0",
+          "version": "0.24.0"
         }
       ]
     },
@@ -150,8 +150,8 @@
       "id": "token-server",
       "directory": "assets/token-server-starter",
       "version": "0.1.1",
-      "scope": "Loopback developer login and short-token backend for complete SDK clients",
-      "localRuntime": "real_loopback_http_auth_readiness_origin_checks_and_package_local_launcher_passed",
+      "scope": "Loopback developer login, short-token, and TUC per-turn authorization/usage-control backend for complete SDK clients",
+      "localRuntime": "real_loopback_http_auth_tuc_authorize_revoke_controls_readiness_origin_checks_passed_5_of_5",
       "livePlatform": "not_tested",
       "dependencies": [
         {
@@ -166,19 +166,19 @@
       "id": "serve",
       "directory": "assets/serve-starter",
       "version": "0.2.0",
-      "scope": "Loopback diskless Serve session starter (@tansr/serve >= 0.17.0) and companion developer login service",
-      "localRuntime": "published_0.17.0_diskless_tcp_auth_readiness_origin_checks_launcher_and_configuration_preservation_passed_6_of_6",
+      "scope": "Loopback diskless Serve session starter (@tansr/serve >= 0.18.0) and companion developer login service",
+      "localRuntime": "published_0.18.0_diskless_tcp_auth_readiness_origin_checks_launcher_and_configuration_preservation_passed_6_of_6",
       "livePlatform": "not_tested",
       "dependencies": [
         {
           "name": "@tansr/serve",
-          "range": ">=0.17.0",
-          "version": "0.17.0"
+          "range": ">=0.18.0",
+          "version": "0.18.0"
         },
         {
           "name": "@tansr/api-client",
-          "range": ">=0.6.0",
-          "version": "0.6.0"
+          "range": ">=0.7.0",
+          "version": "0.7.0"
         },
         {
           "name": "tsx",
@@ -1182,9 +1182,9 @@
       "status": "public-demo-static-verified; formal-serve015-controlled-legacy-runtime-paired-with-android040; public-demo-login-and-device-runtime-unverified",
       "controlledPairingEvidence": "archive/TPB-01-two-step-product/stage1/serve-pairing/attempt-20261007T143237530Z/consumer-receipt.json",
       "currentPublishedRuntime": {
-        "serve": "0.17.0",
-        "apiClient": "0.6.0",
-        "protocol": "0.4.0"
+        "serve": "0.18.0",
+        "apiClient": "0.7.0",
+        "protocol": "0.5.0"
       }
     },
     {
@@ -1194,7 +1194,7 @@
         "electron": "44.1.0",
         "url": "https://download.tansr.com/demo/electron/electron.zip"
       },
-      "localDemoSdk": "0.23.0",
+      "localDemoSdk": "0.24.0",
       "protocol": "full SDK in main process; named IPC; not Serve",
       "reuse": [
         "SessionView",
@@ -1234,12 +1234,12 @@
       },
       "evidence": "archive/TPB-01-two-step-product/stage1/platform-electron/consumer-report.json",
       "localPortableDistribution": {
-        "task": "ELECTRON-SYNC-20261129",
-        "sdk": "0.23.0",
+        "task": "ELECTRON-SYNC-20261202",
+        "sdk": "0.24.0",
         "electron": "44.0.0",
-        "standaloneTests": 64,
+        "standaloneTests": 66,
         "signed": false,
-        "note": "Rebuilt locally in tansr-publish/electron against published @tansr/sdk@0.23.0; public download.tansr.com URL remains separate until uploaded."
+        "note": "Rebuilt locally in tansr-publish/electron against published @tansr/sdk@0.24.0 (with TUC token-server); public download.tansr.com URL remains separate until uploaded."
       }
     },
     {

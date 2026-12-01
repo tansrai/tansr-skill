@@ -54,6 +54,8 @@ export async function runFeedback(source, write = text => process.stdout.write(t
       }
       if (event.type === 'turn.aborted') {
         if (event.reason === 'overloaded') throw new Error('调用失败：服务当前容量过载，请稍后退避重试。');
+        if (event.reason === 'authorization_revoked') throw new Error('调用失败：本轮授权已被应用撤销，请确认授权恢复后整条重放。');
+        if (event.reason === 'usage_limit_reached') throw new Error('调用失败：终端用户用量已达到应用限额，请调整限额后整条重放。');
         throw new Error('任务已中止或超时；请核对取消操作、网络与执行限制。');
       }
       if (event.type === 'turn.completed') {

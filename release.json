@@ -26,12 +26,12 @@
     {
       "id": "sdk",
       "name": "@tansr/sdk",
-      "version": "0.23.0"
+      "version": "0.24.0"
     },
     {
       "id": "serve",
       "name": "@tansr/serve",
-      "version": "0.17.0"
+      "version": "0.18.0"
     }
   ],
   "node": ">=22.19",

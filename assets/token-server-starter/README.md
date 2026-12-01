@@ -35,19 +35,27 @@ No startup script updates dependencies. Use Ctrl+C to stop; the launcher also ha
 | HOST | 127.0.0.1; this local starter accepts only loopback |
 | PORT | 8788; 0 selects an available local test port |
 | TOKEN_TTL_SECONDS | 3600; valid range 60–86400 |
+| TURN_TOKEN_TTL_SECONDS | 600; per-turn token TTL for `/api/turns/authorize` (60–3600) |
+| TOKEN_SERVER_ADMIN_SECRET | Optional header secret (`x-demo-admin-secret`) protecting local revoke & usage-control routes |
 
 ## Connect the desktop client
 
-The original authentication contract is unchanged:
+The authentication and per-turn authorization contract:
 
-1. POST /api/login with JSON `{"username":"alice","password":"alice123"}`.
-   It returns `{sessionId,endUserId}`; bob/bob123 is the other official demo account.
-2. POST /api/token with the `x-demo-session` header. It returns only
-   `{token,expiresAt}`; expiresAt is the upstream ISO date string.
-3. Keep the login session and platform short token in desktop **main-process memory**.
-   Refresh through the same authenticated endpoint before expiry; pass the current
-   token synchronously to the public SDK. The renderer must not receive an App Key.
-4. Use the actual platform gateway as SDK baseUrl, not this Token Server URL.
+1. POST `/api/login` with JSON `{"username":"alice","password":"alice123"}`.
+   It returns `{sessionId,endUserId}`; `bob/bob123` is the other official demo account.
+2. **Recommended (per-turn authorization, `@tansr/sdk >= 0.24.0`)**: pass an `authorizeTurn`
+   callback in `createSession(...)` that calls `POST /api/turns/authorize` with `x-demo-session`
+   and `{ turnId, sessionId }`. The server binds `endUserId` and authoritative `usageControl`
+   server-side, mints a single-turn short token (`grantScope: 'turn'`), and returns
+   `{ token, expiresAt, grantId?, turnId }` (or 403/429 when revoked / usage limit reached).
+3. **Compatible session token**: `POST /api/token` with `x-demo-session` continues to return
+   only `{ token, expiresAt }`.
+4. **Local admin controls**: `POST /api/users/:endUserId/revoke` (calls `POST /v1/app-tokens/revoke`
+   to immediately sever in-flight and future turns) and `PUT`/`GET /api/users/:endUserId/usage-control`
+   (explicit `unlimited` or independent `input`/`output` limits + `resetUsage` / re-authorize).
+5. Keep the login session and platform short token in desktop **main-process memory**.
+   The renderer must not receive an App Key. Use the actual platform gateway as SDK `baseUrl`.
 
 Requests must use the loopback Host and port of this server. Browser Origin, when present, must belong to this local service; foreign or null origins are rejected before login or token exchange. Native/Electron main-process requests without Origin remain supported.
 

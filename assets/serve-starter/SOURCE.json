@@ -78,8 +78,8 @@
   "adaptedFiles": {
     "agent-real.ts": "Platform service only, no smoke prompt. SIGINT/SIGTERM use original createDemoShutdown drain + settleResources and preserve failures.",
     "launch.mjs": "Original package-local env isolation retained; removed automatic dependency updates and app-credential startup precondition.",
-    "package.json": "Upgraded to 0.2.0 with @tansr/serve >=0.17.0 and @tansr/api-client >=0.6.0. Removed unused client/audio/updater scripts; kept single-worker local tests.",
-    "package-lock.json": "Regenerated from official npm registry locking @tansr/serve@0.17.0 and @tansr/api-client@0.6.0.",
+    "package.json": "Upgraded to 0.2.0 with @tansr/serve >=0.18.0 and @tansr/api-client >=0.7.0. Removed unused client/audio/updater scripts; kept single-worker local tests.",
+    "package-lock.json": "Regenerated from official npm registry locking @tansr/serve@0.18.0 and @tansr/api-client@0.7.0.",
     "configure.mjs": "Creates missing .env and fills only uniquely assigned empty local secrets. Rejects duplicates/ambiguous syntax before any write; preserves short or placeholder existing secrets and reports configuration_not_ready without rotating them. CLI exits nonzero without a ready message on rejection.",
     "developer-login.ts": "Original login/refresh contract plus GET /configuration; Host/Origin rejection uses existing forbidden code before ticket issuance or refresh consumption.",
     "login-server.ts": "Original login server assembly plus safe configuration status.",
@@ -95,10 +95,10 @@
     "SOURCE.json": "Source provenance and changes.",
     "local-request.ts": "Local authority and same-service Origin guard. Guard runs through existing v2.authenticate hook and original login handlers."
   },
-  "dependencyPolicy": "package-lock.json is regenerated from official npm registry for @tansr/serve@0.17.0 and @tansr/api-client@0.6.0; npm ci consumes public npm registry packages with no private source imports and no automatic version update.",
+  "dependencyPolicy": "package-lock.json is regenerated from official npm registry for @tansr/serve@0.18.0 and @tansr/api-client@0.7.0; npm ci consumes public npm registry packages with no private source imports and no automatic version update.",
   "lockedRuntime": {
-    "@tansr/serve": "0.17.0",
-    "@tansr/api-client": "0.6.0",
+    "@tansr/serve": "0.18.0",
+    "@tansr/api-client": "0.7.0",
     "tsx": "4.23.1"
   },
   "exclusions": [

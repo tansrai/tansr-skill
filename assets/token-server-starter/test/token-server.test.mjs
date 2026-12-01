@@ -149,3 +149,94 @@ test('real TCP rejects rebinding Host and foreign Origin before authenticated to
   assert.equal(trusted.status, 200);
   assert.equal(upstreamCalls, 0);
 });
+
+test('TUC per-turn authorization, server-bound usageControl, real-time revoke and admin secret enforcement', { timeout: 10000 }, async t => {
+  const seen = [];
+  const expiry = new Date(Date.now() + 60_000).toISOString();
+  const base = await upstream(t, async (req, res) => {
+    const chunks = [];
+    for await (const chunk of req) chunks.push(chunk);
+    const raw = Buffer.concat(chunks).toString();
+    seen.push({ method: req.method, url: req.url, body: raw ? JSON.parse(raw) : null });
+    res.setHeader('content-type', 'application/json');
+    if (req.url === '/v1/app-tokens') {
+      const body = JSON.parse(raw);
+      res.end(JSON.stringify({ token: `turn-tok-${body.turnId}`, expiresAt: expiry, grantId: 'grant-1' }));
+      return;
+    }
+    if (req.url === '/v1/app-tokens/revoke') {
+      res.end(JSON.stringify({ revoked: true }));
+      return;
+    }
+    if (req.url?.startsWith('/v1/app-end-users/')) {
+      res.end(JSON.stringify({ endUserId: 'demo-alice', authorized: true, usageControl: { mode: 'unlimited' } }));
+      return;
+    }
+    res.writeHead(404);
+    res.end('{}');
+  });
+  const service = await backend(t, {
+    TANSR_APP_KEY_ID: 'synthetic-app',
+    TANSR_APP_KEY: 'synthetic-key',
+    TANSR_API_BASE: base,
+    TURN_TOKEN_TTL_SECONDS: '300',
+    TOKEN_SERVER_ADMIN_SECRET: 'admin-only-secret',
+  });
+  const session = await login(service.url, 'alice');
+
+  // Client spoofed endUserId & usageControl are ignored; server-side policy is authoritative
+  const authRes = await post(service.url, '/api/turns/authorize', {
+    turnId: 'turn-001',
+    sessionId: '01JTESTSESSION',
+    endUserId: 'spoofed-bob',
+    usageControl: { mode: 'unlimited', spoof: true },
+  }, session.sessionId);
+  assert.equal(authRes.status, 200);
+  assert.deepEqual(await authRes.json(), { token: 'turn-tok-turn-001', expiresAt: expiry, grantId: 'grant-1', turnId: 'turn-001' });
+  assert.deepEqual(seen[0], {
+    method: 'POST',
+    url: '/v1/app-tokens',
+    body: {
+      endUserId: 'demo-alice',
+      ttlSeconds: 300,
+      grantScope: 'turn',
+      turnId: 'turn-001',
+      sessionId: '01JTESTSESSION',
+      usageControl: { mode: 'unlimited' },
+    },
+  });
+
+  // Admin routes require x-demo-admin-secret when configured
+  const unauthRevoke = await post(service.url, '/api/users/demo-alice/revoke', { scope: 'end_user' });
+  assert.equal(unauthRevoke.status, 403);
+
+  const revokeRes = await fetch(service.url + '/api/users/demo-alice/revoke', {
+    method: 'POST',
+    headers: { 'content-type': 'application/json', 'x-demo-admin-secret': 'admin-only-secret' },
+    body: JSON.stringify({ scope: 'end_user', disableFutureTurns: true }),
+  });
+  assert.equal(revokeRes.status, 200);
+
+  // Subsequent turn authorization is denied fail-closed without calling upstream
+  const deniedTurn = await post(service.url, '/api/turns/authorize', { turnId: 'turn-002' }, session.sessionId);
+  assert.equal(deniedTurn.status, 403);
+  const deniedBody = await deniedTurn.json();
+  assert.equal(deniedBody.error?.code, 'turn_not_authorized');
+
+  // Re-authorize via usage-control route
+  const restoreRes = await fetch(service.url + '/api/users/demo-alice/usage-control', {
+    method: 'PUT',
+    headers: { 'content-type': 'application/json', 'x-demo-admin-secret': 'admin-only-secret' },
+    body: JSON.stringify({
+      authorized: true,
+      resetUsage: true,
+      usageControl: { mode: 'limited', input: { mode: 'unlimited' }, output: { mode: 'limited', limit: 250 } },
+    }),
+  });
+  assert.equal(restoreRes.status, 200);
+
+  const restoredTurn = await post(service.url, '/api/turns/authorize', { turnId: 'turn-003' }, session.sessionId);
+  assert.equal(restoredTurn.status, 200);
+  const lastMint = seen.filter(s => s.url === '/v1/app-tokens').at(-1);
+  assert.deepEqual(lastMint?.body?.usageControl, { mode: 'limited', input: { mode: 'unlimited' }, output: { mode: 'limited', limit: 250 } });
+});

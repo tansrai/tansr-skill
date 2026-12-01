@@ -27,7 +27,7 @@ test('Node project contains usable locked manifest and hidden configuration with
   const lock = JSON.parse(await readFile(join(target, 'package-lock.json'), 'utf8'));
   assert.equal(pkg.name, 'my-agent');
   assert.equal(lock.packages[''].name, 'my-agent');
-  assert.equal(pkg.dependencies['@tansr/sdk'], '0.23.0');
+  assert.equal(pkg.dependencies['@tansr/sdk'], '0.24.0');
   const receipt = JSON.parse(await readFile(join(target, 'tansr-project.json'), 'utf8'));
   const baseline = JSON.parse(await readFile(new URL('../compatibility.json', import.meta.url), 'utf8'));
   assert.equal(receipt.skillVersion, baseline.skill.version);
@@ -86,8 +86,8 @@ test('fresh web template creates actual backend and UI with explicit offline def
   const target = join(root, 'web-product');
   await createProject({ template: 'web', target, name: 'web-product' });
   const pkg = JSON.parse(await readFile(join(target, 'package.json'), 'utf8'));
-  assert.equal(pkg.dependencies['@tansr/sdk'], '0.23.0');
-  assert.equal(pkg.dependencies['@tansr/serve'], '0.17.0');
+  assert.equal(pkg.dependencies['@tansr/sdk'], '0.24.0');
+  assert.equal(pkg.dependencies['@tansr/serve'], '0.18.0');
   assert.ok((await readFile(join(target, 'public/index.html'), 'utf8')).includes('<html'));
   assert.ok((await readFile(join(target, '.env.example'), 'utf8')).includes('TANSR_MODE=offline'));
   const report = await inspectProject(target);

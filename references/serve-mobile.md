@@ -4,7 +4,7 @@
 
 ## 先确认客户端与服务端属于同一条路径
 
-当前已发布的 Node/Web 服务基线为 **`@tansr/serve@0.17.0`** 与 **`@tansr/api-client@0.6.0`**（`latest` 与 `next` 同指，操作目录 `API_MANIFEST_REVISION = 22`，会话合同 `MANIFEST` revision 15；历史公网 `serve-demo.zip` 原件另见 `compatibility.json`），新 Node/Web 客户端经公开 `@tansr/api-client/api` 使用统一 `/api`。客户端先读取 manifest/capabilities，再按操作名调用；参数与返回类型从实际安装包读取，不复制旧 `/v2` 的请求和 SSE 解析器。`@tansr/api-client@0.6.0` 同时包含 `./terminal/node` 完整终端持久化接口及 Windows `./sdk2/node` owner helper 经 stdin 送入的启动修复。
+当前已发布的 Node/Web 服务基线为 **`@tansr/serve@0.18.0`** 与 **`@tansr/api-client@0.7.0`**（`latest` 与 `next` 同指，操作目录 `API_MANIFEST_REVISION = 27`，新增受控待重放操作 `session.pending_replay.replay` / `session.pending_replay.discard`；历史公网 `serve-demo.zip` 原件另见 `compatibility.json`），新 Node/Web 客户端经公开 `@tansr/api-client/api` 使用统一 `/api`。客户端先读取 manifest/capabilities，再按操作名调用；参数与返回类型从实际安装包读取，不复制旧 `/v2` 的请求和 SSE 解析器。`@tansr/api-client@0.7.0` 同时包含 `./terminal/node` 完整终端持久化接口及 Windows `./sdk2/node` owner helper 经 stdin 送入的启动修复。
 
 公开原生客户端并未同时换版：Android Maven 已有 `0.5.0` 的 `/api` 消费实现，但公开 Android Demo 仍锁 `0.4.0`；iOS 公开 SPM/Demo 仍为 `0.3.0`；鸿蒙公开 HAR 仍是旧 `0.1.0` 分发件。这三份旧 Demo 按自身 SDK 使用 legacy `/v2`。不能批量替换 URL，把旧事件和错误体当作统一包络，也不能把 Android `0.5.0` 接到未经核对的旧 Serve。
 
@@ -71,7 +71,7 @@
 
 本地先绑定回环。助手分别启动客户端和所需 Serve / 登录服务，核对各端运行状态、健康及实际连接地址，再从客户端验证端到端流程；缺凭据时保留平台调用未验状态。生产由宿主提供 HTTPS、登录与必要的网络控制；SSE 反代关闭缓冲并让读超时覆盖心跳。健康/指标入口的暴露依实际配置，不把管理面直接当公开 API。
 
-宿主接 SIGINT/SIGTERM，按所选包执行 drain、等待资源收尾，再释放 store/MCP 等资源。`@tansr/serve@0.17.0` 的官方 Demo 与本 Skill `serve-starter@0.2.0` 均使用 `settleResources()`；停止 HTTP 监听、手机断开或有限观察超时都不能代替资源结算成功。持久化失败要让界面显示未可靠保存，原始请求或 cause 不能无筛选写进日志。
+宿主接 SIGINT/SIGTERM，按所选包执行 drain、等待资源收尾，再释放 store/MCP 等资源。`@tansr/serve@0.18.0` 的官方 Demo 与本 Skill `serve-starter@0.2.0` 均使用 `settleResources()`；停止 HTTP 监听、手机断开或有限观察超时都不能代替资源结算成功。持久化失败要让界面显示未可靠保存，原始请求或 cause 不能无筛选写进日志。
 
 Android 模拟器通常通过 `10.0.2.2` 访问开发机，也可显式设置 ADB 转发；iOS 模拟器通常可用 `127.0.0.1`。真机填写可达服务地址，不能填 `0.0.0.0`。HTTP 调试遵守所选 Demo 的显式开关，生产保持 HTTPS。
 

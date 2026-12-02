@@ -1,6 +1,6 @@
 # Node / Electron SDK
 
-正式发行基线（2026-12-02 核实）：SDK **0.24.0**、Serve **0.18.0**、Protocol **0.5.0**，均要求 Node.js ≥ 22.19。新工程精确锁版本并保存锁文件；已有项目先核对实际安装包 `package.json` 的 `exports` / `types`，再验证升级。SDK 根入口和 `./extensions` 是公开路径；不要猜包内文档或导入私有内核。
+正式发行基线（2026-12-02 核实）：SDK **0.25.0**、Serve **0.19.0**、Protocol **0.5.0**，均要求 Node.js ≥ 22.19。新工程精确锁版本并保存锁文件；已有项目先核对实际安装包 `package.json` 的 `exports` / `types`，再验证升级。SDK 根入口和 `./extensions` 是公开路径；不要猜包内文档或导入私有内核。
 
 ## 一次选一种模型来源
 
@@ -18,7 +18,7 @@ token 来自应用自己的服务端：校验自己的登录态 → 从服务端
 
 1. 主动确认是否已有平台应用，已有就复用；获取入口、一次显示 Key、服务端本机录入与助手协助检查见[产品使用](use.md#把自己的应用接到平台)。核对应用归属、平台类型与模型/能力配置，在受控后端按选定工程实际读取的字段配置：token-server / Serve 使用 `TANSR_APP_KEY_ID` / `TANSR_APP_KEY`，Web 起步工程使用 `TANSR_APP_ID` / `TANSR_APP_KEY`；`TANSR_APP_ID` 与 `TANSR_APP_KEY_ID` 均填写目标应用创建弹窗或详情展示的 `ApiKeyId`（App ID），只是模板字段名不同，不能将该标识填作 App Key。日常不索取聊天密钥，不要求另购供应商 key。必要回显的例外和轮换提醒沿同一指南，不扩张为客户端可保存长期密钥。真实调用前核对该应用所属钱包、授权与费用范围，已有授权不重复询问。
 2. 优先复用已有受控后端、登录与业务 API；移动端走 Serve 的平台工厂。缺少必要后端时，由助手按[前后端交付](build.md#把所需后端一起交付)建立并接通，Electron 可复用[官方 token-server 工程](platforms.md#electron)。只有需要自行在 Node 后端换票时，使用发布包已导出的 `@tansr/serve` **`createAppTokenMinter`**，复用签名、缓存与错误分类，不手写一份签名算法。这只需库，不要求另起 Serve HTTP 服务。已有换票模块先复用；新增依赖前核对目标版本导出并使用项目包管理器。
-3. 下列服务端模块适用于一次短任务（Serve 0.18.0）。`verifiedUser` 必须来自已有登录中间件，不能从请求正文/自报用户头构造。它返回 SDK 来源，仍需接业务工具、事件和收尾。
+3. 下列服务端模块适用于一次短任务（Serve 0.19.0）。`verifiedUser` 必须来自已有登录中间件，不能从请求正文/自报用户头构造。它返回 SDK 来源，仍需接业务工具、事件和收尾。
 
 ```js
 import { createAppTokenMinter } from '@tansr/serve';
@@ -57,7 +57,7 @@ export async function sourceForUser(verifiedUser) {
 - `readOnly: true` 是声明，不是无条件许可。安全的只读函数可用精确 `permission.rules.allow`，或在 `defineTool` 中声明可选 `permission: 'inherit' | 'allow' | 'ask'`（0.20.0 起，拒绝规则、硬安全与应用能力边界仍优先）；需要确认的操作接 `permission.askUser`，无桥时 ask 被拒绝。不要用全局 bypass 修“工具不执行”。
 - `permission.mode` 表示宿主自管裁决；与显式 `adjudication` 同时使用会冲突。令牌路径默认消费平台 `main` / `fast` / `adjudicator` 三角色主备与双槽裁决策略（0.20.0 起），配置刷新保留累计已用预算且不复活显式关闭的裁决。
 - 媒体工具需要实际能力和模型支持，再显式选择 `imageGen`、`videoGen`、`speechToText`、`textToSpeech`。没有能力时诚实报配置依赖，不偷偷换实现或重建收费产物。
-- 扩展能力（0.21.0–0.24.0）：短期令牌按轮授权与用量控制（TUC，0.24.0 起）提供 `authorizeTurn` 回调、`TurnAuthorizationDeniedError`、受控中止语义（`authorization_revoked` / `usage_limit_reached`）与 `session.pendingReplay` / `session.replayPendingTurn({ acknowledgeSideEffects })` / `session.discardPendingReplay()`；跨会话交接可用 `handoffSession` / `buildHandoffSeedMessage` / `readHandoffProvenance` 并经可选 `workState`（`pinnedAnchors` / `openTodos`）迁移工作态而不改写父历史；大批工具可声明可选 `deferred` 配合 BM25 延迟发现、`ToolResult.structuredData` 双通道输出；多步编排可按需使用 `AgentControl` 与 `Task` 的 `chain` / `tasks`（仍受同源权限与 `MAX_SUBAGENT_DEPTH = 2` 约束）。
+- 扩展能力（0.21.0–0.25.0）：短期令牌按轮授权与用量控制（TUC，0.24.0 引入、0.25.0 闭环增强）提供 `authorizeTurn` 回调、`TurnAuthorizationDeniedError`、受控中止语义（`authorization_revoked` / `usage_limit_reached`）与 `session.pendingReplay` / `session.replayPendingTurn({ acknowledgeSideEffects })` / `session.discardPendingReplay()`，并在 `0.25.0` 完成控制面（`session` 引导票用于 `/t1/config`、`/t1/heartbeat`）与执行面（`authorizeTurn` 签发 `grantScope: 'turn'` 单轮短票用于 `/t1/exchange` 及非对话计费端点 `/t1/images`、`/t1/videos`、`/t1/tts`、`/t1/asr`、`/t1/search`、`/t1/fetch`）的双通道分离（兼容应用级 `requireTurnGrant` 强制策略），以及 `pendingReplay` 随持久化存储跨重启恢复与 `SessionView` 同步；跨会话交接可用 `handoffSession` / `buildHandoffSeedMessage` / `readHandoffProvenance` 并经可选 `workState`（`pinnedAnchors` / `openTodos`）迁移工作态而不改写父历史；大批工具可声明可选 `deferred` 配合 BM25 延迟发现、`ToolResult.structuredData` 双通道输出；多步编排可按需使用 `AgentControl` 与 `Task` 的 `chain` / `tasks`（仍受同源权限与 `MAX_SUBAGENT_DEPTH = 2` 约束）。
 - 业务角色用 `system`，宿主补充用 `systemAppend`，普通任务用 `send()`。平台默认 fallback 下显式 system（包括 `[]`）替换平台业务段；prepend 策略保留平台段。下一轮刷新平台角色，当前轮保持原快照；提示词不授予权限。
 - 运行时 skills 与 MCP 仅按业务需要装配；不能假定 SDK 自动扫描用户技能目录。`trustProjectHooks` 默认关闭，不因复制工程就自动授权项目 hooks。
 

@@ -2,8 +2,8 @@
   "schemaVersion": 1,
   "packageName": "@tansr/skill",
   "binName": "tansr-skill",
-  "version": "0.2.0",
-  "skillVersion": "0.2.0",
+  "version": "0.2.1",
+  "skillVersion": "0.2.1",
   "templateBaselines": [
     {
       "id": "web",
@@ -26,12 +26,12 @@
     {
       "id": "sdk",
       "name": "@tansr/sdk",
-      "version": "0.24.0"
+      "version": "0.25.0"
     },
     {
       "id": "serve",
       "name": "@tansr/serve",
-      "version": "0.18.0"
+      "version": "0.19.0"
     }
   ],
   "node": ">=22.19",

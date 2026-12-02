@@ -1,4 +1,4 @@
-import { createSession, defineTool } from '@tansr/sdk';
+import { createSession, defineTool, TurnAuthorizationDeniedError } from '@tansr/sdk';
 import { readFile } from 'node:fs/promises';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
@@ -70,7 +70,13 @@ export async function runFeedback(source, write = text => process.stdout.write(t
     output = answer?.blocks.filter(block => block.t === 'text').map(block => block.text).join('\n') ?? '';
     if (!completed || !reads || !output.trim()) throw new Error('未完成真实的读取与输出；请使用支持工具调用的模型重试。');
   } catch (error) {
-    failure = error;
+    if (error instanceof TurnAuthorizationDeniedError) {
+      failure = new Error(error.controlState === 'usage_limit_reached'
+        ? '调用失败：终端用户用量已达到应用限额，请调整限额后整条重放。'
+        : '调用失败：本轮未获应用授权，请确认授权恢复后整条重放。');
+    } else {
+      failure = error;
+    }
   } finally {
     try {
       cleanup = await session.closeAsync({ timeoutMs: 30_000, flushStore: true });

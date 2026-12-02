@@ -1,18 +1,37 @@
 import { randomBytes } from 'node:crypto';
 import { AgentSessionCreateError, createAgentSessionFactory, registerBuiltinLocales, startServer } from '@tansr/serve';
+import type { ServeAuthorizeTurnHook } from '@tansr/serve';
 import { bearerOf, verifyToken } from './auth.js';
 import { isLocalServiceRequest } from './local-request.js';
 import type { StarterConfiguration } from './configuration.js';
 
+export interface PlatformServeOptions {
+  /**
+   * Optional per-turn authorization hook (TUC, @tansr/serve >= 0.19.0).
+   * When provided, control-plane bootstrap (/t1/config, /t1/heartbeat) continues
+   * using the session token while every turn obtains a dedicated single-turn short
+   * token via this hook; rejecting with TurnAuthorizationDeniedError halts the turn
+   * before model execution and exposes pendingReplay for explicit replay/discard.
+   */
+  authorizeTurn?: ServeAuthorizeTurnHook;
+}
+
 /**
  * Diskless Serve starter (@tansr/serve >= 0.16.0 retired local directory session stores).
  * Sessions live in memory by default; attach an explicit terminal or cloud transactional
- * persistence backend (e.g. createPlatformServeArchiveHost) before promising cross-restart recovery.
+ * persistence backend (e.g. createPlatformServeArchiveHost) before promising cross-restart
+ * recovery (including durable meta.pendingReplay hydration).
  */
-export async function startPlatformServe(config: StarterConfiguration) {
+export async function startPlatformServe(config: StarterConfiguration, options: PlatformServeOptions = {}) {
   registerBuiltinLocales();
   const build = config.status.configured ? createAgentSessionFactory({
-    platform: { apiBaseUrl: config.apiBaseUrl, appId: config.appId, appKey: config.appKey, ttlSeconds: 3600 },
+    platform: {
+      apiBaseUrl: config.apiBaseUrl,
+      appId: config.appId,
+      appKey: config.appKey,
+      ttlSeconds: 3600,
+      ...(options.authorizeTurn ? { authorizeTurn: options.authorizeTurn } : {}),
+    },
     cwd: config.cwd,
   }) : undefined;
   return startServer({

@@ -5,6 +5,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { request as httpRequest } from 'node:http';
+import { createSession, TurnAuthorizationDeniedError } from '@tansr/sdk';
 import type { ModelClient, IRStreamEvent } from '@tansr/sdk';
 import { AppTokenMintError } from '@tansr/serve';
 import { createProductServer } from '../src/server.ts';
@@ -368,4 +369,57 @@ test('project configuration can change domain without changing saved business da
   assert.equal(config.mode, 'offline'); assert.equal(config.product.name, '反馈工作台');
   await assert.rejects(loadConfig(root, { TANSR_MODE: 'silent-fallback' }), /TANSR_MODE/);
   await assert.rejects(loadConfig(root, { TANSR_API_BASE_URL: 'http://example.invalid' }), /HTTPS/);
+});
+
+test('TUC authorizeTurn denial retains pendingReplay and supports explicit replayPendingTurn and discardPendingReplay', async () => {
+  let allowed = false;
+  let modelCalls = 0;
+  const session = await createSession({
+    client: {
+      async *stream() {
+        modelCalls += 1;
+        yield { t: 'message_start', model: 'offline-tuc' };
+        yield { t: 'block_start', index: 0, block: { t: 'text', text: '' } };
+        yield { t: 'text_delta', index: 0, text: 'replayed-answer' };
+        yield { t: 'block_stop', index: 0 };
+        yield { t: 'message_stop', stopReason: 'end_turn' };
+      },
+    },
+    model: { provider: 'offline', model: 'offline-tuc' },
+    tools: { builtin: [] },
+    authorizeTurn: async () => {
+      if (!allowed) {
+        throw new TurnAuthorizationDeniedError('paused by server policy', {
+          controlState: 'turn_not_authorized',
+          reason: 'user_policy_paused',
+          dimension: 'authorization',
+        });
+      }
+      return { token: 'synthetic-turn-grant', expiresAt: new Date(Date.now() + 60_000).toISOString() };
+    },
+  });
+  const readPending = () => session.pendingReplay;
+  try {
+    session.send('run protected turn');
+    await session.idle();
+    assert.equal(modelCalls, 0);
+    assert.equal(readPending()?.status, 'replay_required');
+    assert.equal(readPending()?.controlState, 'turn_not_authorized');
+
+    allowed = true;
+    const replayed = await session.replayPendingTurn();
+    assert.equal(replayed.turnId.length > 0, true);
+    await session.idle();
+    assert.equal(modelCalls, 1);
+    assert.equal(readPending(), null);
+
+    allowed = false;
+    session.send('run discarded turn');
+    await session.idle();
+    assert.equal(readPending()?.status, 'replay_required');
+    session.discardPendingReplay();
+    assert.equal(readPending(), null);
+  } finally {
+    assert.equal((await session.closeAsync({ timeoutMs: 10_000, flushStore: true })).status, 'completed');
+  }
 });

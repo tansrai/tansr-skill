@@ -17,7 +17,7 @@
     "test": "node --import tsx --test --test-concurrency=1 starter.test.mjs"
   },
   "dependencies": {
-    "@tansr/serve": ">=0.18.0",
+    "@tansr/serve": ">=0.19.0",
     "@tansr/api-client": ">=0.7.0",
     "tsx": "4.23.1"
   },

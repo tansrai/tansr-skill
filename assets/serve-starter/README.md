@@ -23,7 +23,7 @@ npm run login
 | `DEMO_END_USER` | `u-alice`，登录票对应用户。 |
 | `DEMO_SERVE_ONLY` | 固定为 `1`，其他值明确拒绝。 |
 
-**无盘起步边界（`@tansr/serve >= 0.16.0`）**：自 `0.16.0` 起，Serve 已退役本机目录会话存储（旧 `createServeAgentSessionStore({ dir })` 与 `DEMO_STORE_DIR` 均已停用）。本起步工程默认以无盘内存形态运行（不写本地会话卷，跨重启恢复返回 `409 resume_unavailable`）；生产环境如需跨重启持久化，请显式接入 `terminal` 或 `cloud` 事务持久化后端（如 `createPlatformServeArchiveHost` 与 `createSharedSqlSessionPersistence`）。
+**无盘起步边界与 TUC 按轮授权（`@tansr/serve >= 0.19.0`）**：自 `0.16.0` 起，Serve 已退役本机目录会话存储（旧 `createServeAgentSessionStore({ dir })` 与 `DEMO_STORE_DIR` 均已停用）。本起步工程默认以无盘内存形态运行（不写本地会话卷，跨重启恢复返回 `409 resume_unavailable`）；生产环境如需跨重启持久化（含受控 `meta.pendingReplay` 持久化恢复），请显式接入 `terminal` 或 `cloud` 事务持久化后端（如 `createPlatformServeArchiveHost` 与 `createSharedSqlSessionPersistence`）。当平台应用开启 `requireTurnGrant` 或宿主需要逐轮授权与用量控制时，可向 `startPlatformServe(config, { authorizeTurn })` 传入按轮授权钩子：控制面引导（`/t1/config`、`/t1/heartbeat`）继续使用会话引导票，每轮执行前由 `authorizeTurn` 签发单轮短票；拒权或触顶时拦截模型调用并保留 `pendingReplay`，解除受控后通过统一 `/api` 的 `session.pending_replay.replay`（`POST /api/sessions/:id/replay-pending-turn`，含非只读工具副作用须显式 `acknowledgeSideEffects: true`）整条重放，或调用 `session.pending_replay.discard`（`DELETE /api/sessions/:id/pending-replay`）显式丢弃。
 
 本 starter 仅允许 `127.0.0.1` / `::1` 监听。需要远程或真机连接时应另行接入 HTTPS 代理、访问控制与正式用户系统。身份 API 同时校验 Host 和 Origin：Host 必须是回环 authority 且端口与当前服务一致；浏览器 Origin 在场时必须属于同一服务。Node/原生客户端不发 Origin 的原合同保留。跨端口网页需同源代理接线，并由代理核验浏览器来源再按受信后端地址转发；不能直接透传外站 Origin。此边界用于阻止 DNS rebinding 与跨站请求，身份仍由原登录票验证。本 starter 保留正式 Demo 的登录票和刷新合同，不代替产品账号管理。
 

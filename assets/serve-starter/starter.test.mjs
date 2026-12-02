@@ -12,6 +12,7 @@ import { createDemoLoginService } from './developer-login.ts';
 import { issueToken, verifyToken } from './auth.ts';
 import { startPlatformServe } from './server.ts';
 import { createDemoShutdown } from './shutdown.ts';
+import { TurnAuthorizationDeniedError } from '@tansr/serve';
 
 const syntheticSecret = 'synthetic-local-auth-secret-only-0123456789';
 const syntheticPassword = 'synthetic-local-password';
@@ -263,4 +264,122 @@ test('local configuration reports short existing secrets as non-ready and never 
   assert.ok(after.includes(`export DEMO_AUTH_SECRET="${syntheticSecret}" # existing\r\n`));
   assert.equal(parseEnv(after).DEMO_AUTH_SECRET, syntheticSecret);
   assert.equal(parseEnv(after).DEMO_LOGIN_PASSWORD.length, 64);
+});
+
+test('authorizeTurn hook denies unapproved turns into pendingReplay without touching model execution, and supports explicit discard/replay via /api', { timeout: 15000 }, async t => {
+  const root = await temporary(t);
+  let exchangeCalls = 0;
+  let allowTurn = false;
+  const expiry = new Date(Date.now() + 60_000).toISOString();
+  const upstream = createServer((req, res) => {
+    const chunks = [];
+    req.on('data', data => chunks.push(data));
+    req.on('end', () => {
+      if (req.url === '/v1/app-tokens') {
+        res.writeHead(200, { 'content-type': 'application/json' });
+        res.end(JSON.stringify({ token: 'session-bootstrap-token', expiresAt: expiry }));
+        return;
+      }
+      if (req.url === '/t1/heartbeat') {
+        res.writeHead(200, { 'content-type': 'application/json' });
+        res.end(JSON.stringify({ features: [], configVersion: 'v1', configStale: false }));
+        return;
+      }
+      if (req.url === '/t1/config') {
+        res.writeHead(200, { 'content-type': 'application/json' });
+        res.end(JSON.stringify({
+          models: [{ handle: 'm1', modelId: 'synthetic-model', displayName: 'Synthetic', protocol: 'twp', capabilities: {}, contextWindow: 128000 }],
+          aliases: { main: 'm1' },
+          platformModels: { imageGen: [], videoGen: [] },
+          configVersion: 'v1',
+        }));
+        return;
+      }
+      if (req.url === '/t1/exchange') {
+        exchangeCalls += 1;
+        assert.equal(req.headers['x-tansr-app-token'], 'turn-exec-token');
+        res.writeHead(200, { 'content-type': 'text/event-stream' });
+        res.end(
+          'event: t.open\ndata: {"exchangeId":"ex-1","model":"m1","protocol":"twp/1"}\n\n' +
+          'event: t.delta\ndata: {"i":0,"t":"text","v":"replay ok"}\n\n' +
+          'event: t.usage\ndata: {"inTokens":10,"outTokens":4}\n\n' +
+          'event: t.close\ndata: {"stop":"end"}\n\n',
+        );
+        return;
+      }
+      res.writeHead(404, { 'content-type': 'application/json' });
+      res.end('{}');
+    });
+  });
+  const upstreamUrl = await listen(upstream);
+  t.after(() => close(upstream));
+
+  const seenContexts = [];
+  const config = configuration(root, { TANSR_APP_KEY_ID: 'synthetic-id', TANSR_APP_KEY: 'synthetic-key', TANSR_API_BASE: upstreamUrl });
+  const serve = await startPlatformServe(config, {
+    authorizeTurn: async ctx => {
+      seenContexts.push({ endUserId: ctx.endUserId, turnId: ctx.turnId, replayOfTurnId: ctx.replayOfTurnId });
+      if (!allowTurn) {
+        throw new TurnAuthorizationDeniedError('user turn not authorized', {
+          controlState: 'turn_not_authorized',
+          reason: 'user_policy_paused',
+          dimension: 'authorization',
+        });
+      }
+      return { token: 'turn-exec-token', expiresAt: expiry, grantId: 'grant-turn-1' };
+    },
+  });
+  t.after(() => createDemoShutdown(serve, { drainTimeoutMs: 2000 }).settle());
+
+  const url = `http://127.0.0.1:${serve.port}`;
+  const auth = { authorization: `Bearer ${issueToken(syntheticSecret, 'u-alice')}` };
+  const created = await http(`${url}/api/sessions`, 'POST', {}, auth);
+  assert.equal(created.status, 201);
+  const sessionId = created.body.sessionId;
+  assert.ok(sessionId);
+
+  // Send a prompt while authorizeTurn denies: zero model calls, pendingReplay populated
+  const sent = await http(`${url}/api/sessions/${sessionId}/messages`, 'POST', { prompt: 'check pending replay' }, auth);
+  assert.equal(sent.status, 202);
+  let inspected;
+  const deadline = Date.now() + 5000;
+  while (Date.now() < deadline) {
+    inspected = await http(`${url}/api/sessions/${sessionId}`, 'GET', undefined, auth);
+    if (inspected.body?.pendingReplay) break;
+    await new Promise(resolve => setTimeout(resolve, 40));
+  }
+  assert.equal(exchangeCalls, 0);
+  assert.equal(inspected.body.pendingReplay.status, 'replay_required');
+  assert.equal(inspected.body.pendingReplay.controlState, 'turn_not_authorized');
+
+  // Re-authorize and replay the exact pending turn via unified /api
+  allowTurn = true;
+  const replayed = await http(`${url}/api/sessions/${sessionId}/replay-pending-turn`, 'POST', {}, auth);
+  assert.equal(replayed.status, 202);
+  const replayDeadline = Date.now() + 5000;
+  while (Date.now() < replayDeadline) {
+    inspected = await http(`${url}/api/sessions/${sessionId}`, 'GET', undefined, auth);
+    if (!inspected.body?.pendingReplay && exchangeCalls > 0) break;
+    await new Promise(resolve => setTimeout(resolve, 40));
+  }
+  assert.equal(exchangeCalls, 1);
+  assert.equal(inspected.body.pendingReplay, undefined);
+  assert.equal(seenContexts.length, 2);
+  assert.equal(seenContexts[0].endUserId, 'u-alice');
+  assert.equal(seenContexts[1].replayOfTurnId, seenContexts[0].turnId);
+
+  // Pause again, trigger pendingReplay, then explicitly discard via DELETE /api/sessions/:id/pending-replay
+  allowTurn = false;
+  assert.equal((await http(`${url}/api/sessions/${sessionId}/messages`, 'POST', { prompt: 'discard me' }, auth)).status, 202);
+  const discardDeadline = Date.now() + 5000;
+  while (Date.now() < discardDeadline) {
+    inspected = await http(`${url}/api/sessions/${sessionId}`, 'GET', undefined, auth);
+    if (inspected.body?.pendingReplay) break;
+    await new Promise(resolve => setTimeout(resolve, 40));
+  }
+  assert.ok(inspected.body.pendingReplay);
+  const discarded = await http(`${url}/api/sessions/${sessionId}/pending-replay`, 'DELETE', undefined, auth);
+  assert.equal(discarded.status, 200);
+  assert.equal(discarded.body.discarded, true);
+  assert.equal((await http(`${url}/api/sessions/${sessionId}`, 'GET', undefined, auth)).body.pendingReplay, undefined);
 });

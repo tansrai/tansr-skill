@@ -240,3 +240,57 @@ test('TUC per-turn authorization, server-bound usageControl, real-time revoke an
   const lastMint = seen.filter(s => s.url === '/v1/app-tokens').at(-1);
   assert.deepEqual(lastMint?.body?.usageControl, { mode: 'limited', input: { mode: 'unlimited' }, output: { mode: 'limited', limit: 250 } });
 });
+
+test('TUC dual-channel bootstrap (/api/token) vs per-turn grant (/api/turns/authorize) and 403/429 error normalization', { timeout: 10000 }, async t => {
+  let upstreamMode = 'bootstrap_and_turn';
+  const expiry = new Date(Date.now() + 60_000).toISOString();
+  const base = await upstream(t, async (req, res) => {
+    const chunks = [];
+    for await (const chunk of req) chunks.push(chunk);
+    const body = chunks.length ? JSON.parse(Buffer.concat(chunks).toString()) : {};
+    res.setHeader('content-type', 'application/json');
+    if (req.url === '/v1/app-tokens' && body.grantScope === 'turn') {
+      if (upstreamMode === 'usage_limit') {
+        res.writeHead(429);
+        res.end(JSON.stringify({ error: { code: 'usage_limit_reached', message: 'PRIVATE-UPSTREAM-DETAIL', detail: { dimension: 'output', reason: 'output_limit_reached' } } }));
+        return;
+      }
+      if (upstreamMode === 'turn_denied') {
+        res.writeHead(403);
+        res.end(JSON.stringify({ error: { code: 'turn_not_authorized', message: 'PRIVATE-UPSTREAM-DETAIL', detail: { dimension: 'authorization', reason: 'end_user_revoked' } } }));
+        return;
+      }
+      res.end(JSON.stringify({ token: 'turn-only-short-token', expiresAt: expiry, grantId: 'g-turn-1' }));
+      return;
+    }
+    res.end(JSON.stringify({ token: 'session-bootstrap-token', expiresAt: expiry }));
+  });
+  const service = await backend(t, { TANSR_APP_KEY_ID: 'synthetic-app', TANSR_APP_KEY: 'synthetic-key', TANSR_API_BASE: base });
+  const session = await login(service.url, 'alice');
+
+  // Control-plane bootstrap token (/api/token) remains separate from execution-plane per-turn grant (/api/turns/authorize)
+  const bootstrap = await (await post(service.url, '/api/token', {}, session.sessionId)).json();
+  assert.equal(bootstrap.token, 'session-bootstrap-token');
+  const turnGrant = await (await post(service.url, '/api/turns/authorize', { turnId: 'turn-exec-1', sessionId: '01JEXEC' }, session.sessionId)).json();
+  assert.equal(turnGrant.token, 'turn-only-short-token');
+  assert.equal(turnGrant.grantId, 'g-turn-1');
+
+  // Upstream 429 usage_limit_reached & 403 turn_not_authorized are normalized without leaking raw upstream text
+  upstreamMode = 'usage_limit';
+  const limited = await post(service.url, '/api/turns/authorize', { turnId: 'turn-exec-2' }, session.sessionId);
+  assert.equal(limited.status, 429);
+  const limitedBody = await limited.json();
+  assert.equal(limitedBody.error?.code, 'usage_limit_reached');
+  assert.equal(limitedBody.error?.detail?.dimension, 'output');
+  assert.equal(limitedBody.error?.detail?.reason, 'output_limit_reached');
+  assert.ok(!JSON.stringify(limitedBody).includes('PRIVATE-UPSTREAM-DETAIL'));
+
+  upstreamMode = 'turn_denied';
+  const denied = await post(service.url, '/api/turns/authorize', { turnId: 'turn-exec-3' }, session.sessionId);
+  assert.equal(denied.status, 403);
+  const deniedBody = await denied.json();
+  assert.equal(deniedBody.error?.code, 'turn_not_authorized');
+  assert.equal(deniedBody.error?.detail?.dimension, 'authorization');
+  assert.equal(deniedBody.error?.detail?.reason, 'end_user_revoked');
+  assert.ok(!JSON.stringify(deniedBody).includes('PRIVATE-UPSTREAM-DETAIL'));
+});

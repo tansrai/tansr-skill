@@ -2,25 +2,25 @@
 
 让你熟悉的编程助手，帮你把想法做成 AI 产品：选择助手安装 Skill，再描述产品需求。Skill 提供开发指引、SDK / Serve 接入资料和起步工程；安装本身不创建账号、不调用模型、不部署应用。
 
-**本说明对应 `0.2.0`。** 本版同步对齐 `REL-20261201-1` 公开运行基线（`@tansr/sdk@0.24.0`、`@tansr/serve@0.18.0`、`@tansr/cli@0.15.0` 含 Linux SEA、`@tansr/api-client@0.7.0`、`@tansr/protocol@0.5.0`），升级全部起步模板依赖锁，在 `token-server-starter` / `product-starter` / `feedback-starter` 同步 TUC 按轮授权、用量控制与受控中止语义，并将 `serve` 起步工程保持为 `@tansr/serve >= 0.18.0` 无盘架构。历史 `0.1.5` 不可安装且已标 deprecated。下文统一使用该精确版本，执行前须确认 registry 已提供 `0.2.0`；精确版本与可变标签以 [npm 实际记录](https://www.npmjs.com/package/@tansr/skill)为准，发行前现行已发布版仍为 `0.1.6`。历史发行与宿主证据见[第三阶段回执](https://github.com/tansrai/tansr-skill/blob/main/doc/S3-实施回执.md)，安装文件不等于助手已加载。
+**本说明对应 `0.2.1`。** 本版同步对齐 `REL-20261202-1` 公开运行基线（`@tansr/sdk@0.25.0`、`@tansr/serve@0.19.0`、`@tansr/cli@0.16.0` 含 Linux SEA、`@tansr/api-client@0.7.0`、`@tansr/protocol@0.5.0`），升级全部起步模板依赖锁，在 `token-server-starter` / `serve-starter` / `product-starter` / `feedback-starter` 完整示范 TUC 按轮授权（`authorizeTurn`）、控制面/执行面双通道分离（`requireTurnGrant`）、用量控制、`pendingReplay` 持久化与受控整条重放（`replayPendingTurn` / `discardPendingReplay` 与 Serve `/api` `session.pending_replay.{replay,discard}`），并将 `serve` 起步工程保持为 `@tansr/serve >= 0.19.0` 无盘架构。历史 `0.1.5` 不可安装且已标 deprecated。下文统一使用该精确版本，执行前须确认 registry 已提供 `0.2.1`；精确版本与可变标签以 [npm 实际记录](https://www.npmjs.com/package/@tansr/skill)为准。历史发行与宿主证据见[第三阶段回执](https://github.com/tansrai/tansr-skill/blob/main/doc/S3-实施回执.md)，安装文件不等于助手已加载。
 
 ## 第一步：选择一个助手并安装
 
 需要已有 Node.js ≥22.19、npm 和目标助手。安装器不代装这些软件。首次 npx 获取包需要网络；缺少 Node 时先从 [Node.js 官网](https://nodejs.org/en/download)安装受支持版本，重新打开终端。
 
-在准备开发产品的目录执行版本查询，确认返回 `0.2.0` 后再运行后续命令；查询失败或版本尚不可用时停止，不自动安装旧版本。以下以 Codex 为例，换助手时只替换 `--host`：
+在准备开发产品的目录执行版本查询，确认返回 `0.2.1` 后再运行后续命令；查询失败或版本尚不可用时停止，不自动安装旧版本。以下以 Codex 为例，换助手时只替换 `--host`：
 
 ```sh
 # 先核实精确版本可用，再执行安装
-npm view @tansr/skill@0.2.0 version
-npx --yes @tansr/skill@0.2.0 hosts
-npx --yes @tansr/skill@0.2.0 preview --host codex --scope project
-npx --yes @tansr/skill@0.2.0 install --host codex --scope project --yes
+npm view @tansr/skill@0.2.1 version
+npx --yes @tansr/skill@0.2.1 hosts
+npx --yes @tansr/skill@0.2.1 preview --host codex --scope project
+npx --yes @tansr/skill@0.2.1 install --host codex --scope project --yes
 ```
 
 也可把这段话交给编程助手：
 
-> 请在当前项目安装 Tansr Skill。先查询 registry 确认精确版本 0.2.0 可用、Node.js 至少为 22.19；该版本不可用时停止，不换旧版本。确认后，使用 `preview --host codex --scope project` 查看目标，再运行同版本的 `install --host codex --scope project --yes`。有冲突时保留已有内容。安装后在本助手中确认技能可见，并实际读取它的 SKILL.md，分别报告结果。
+> 请在当前项目安装 Tansr Skill。先查询 registry 确认精确版本 0.2.1 可用、Node.js 至少为 22.19；该版本不可用时停止，不换旧版本。确认后，使用 `preview --host codex --scope project` 查看目标，再运行同版本的 `install --host codex --scope project --yes`。有冲突时保留已有内容。安装后在本助手中确认技能可见，并实际读取它的 SKILL.md，分别报告结果。
 
 目录安装选择如下；**支持写入目录不等于该助手已通过实际加载验收**。产品版本、启用状态和运行系统仍会影响发现结果。
 
@@ -44,8 +44,8 @@ npx --yes @tansr/skill@0.2.0 install --host codex --scope project --yes
 别名与正式 ID 指向同一目标，例如 `--host claude` 等同 `--host claude-code`。一般选项目范围；跨项目使用时明确选 `--scope user`。ZCode 目前只核实用户目录，例如：
 
 ```sh
-# 仅当你选择 ZCode，且已核实精确版本 0.2.0 可用
-npx --yes @tansr/skill@0.2.0 install --host zcode --scope user --yes
+# 仅当你选择 ZCode，且已核实精确版本 0.2.1 可用
+npx --yes @tansr/skill@0.2.1 install --host zcode --scope user --yes
 ```
 
 **一次只安装所选的一处。** `generic` 写入 `.agents/skills/tansr`，与 Codex 共用目标，也可能被其他已支持该约定的助手读取；它不是“自动安装到所有助手”。精确路径、重载和自定义配置根限制见[助手安装说明](https://github.com/tansrai/tansr-skill/blob/main/references/assistant-setup.md)；包内对应 `skill/references/assistant-setup.md`。
@@ -70,14 +70,14 @@ npx --yes @tansr/skill@0.2.0 install --host zcode --scope user --yes
 
 ## 检查、更新与卸载
 
-以下命令同样以已核实可用的精确 `0.2.0` 为前提，并保留最初选择的宿主与范围；已有安装不因本文版本变化自动更新：
+以下命令同样以已核实可用的精确 `0.2.1` 为前提，并保留最初选择的宿主与范围；已有安装不因本文版本变化自动更新：
 
 ```sh
-# 已核实精确版本 0.2.0 可用时
-npx --yes @tansr/skill@0.2.0 status --host codex --scope project
-npx --yes @tansr/skill@0.2.0 update --host codex --scope project --yes
-npx --yes @tansr/skill@0.2.0 rollback --host codex --scope project --yes
-npx --yes @tansr/skill@0.2.0 uninstall --host codex --scope project --yes
+# 已核实精确版本 0.2.1 可用时
+npx --yes @tansr/skill@0.2.1 status --host codex --scope project
+npx --yes @tansr/skill@0.2.1 update --host codex --scope project --yes
+npx --yes @tansr/skill@0.2.1 rollback --host codex --scope project --yes
+npx --yes @tansr/skill@0.2.1 uninstall --host codex --scope project --yes
 ```
 
 `status` 只检查文件，不证明助手已加载。`update` 使用当前命令取得的包内容；`rollback` 回退登记的前一版。卸载保留用户修改、未知文件、其他 Skill 和已创建的产品。上次进程中断时先看 `status`，仅按提示执行同目标的 `recover --yes`。

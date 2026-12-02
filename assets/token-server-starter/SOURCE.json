@@ -59,7 +59,7 @@
     "Use local .env or process configuration without updating dependencies; add real TCP synthetic tests.",
     "Ignore the shared configuration helper temporary credential files (.env.tansr-configure-*.tmp) and its ownership lock (.tansr-configure.lock); .env.example remains distributable.",
     "Reject non-loopback/wrong-port Host and foreign/null browser Origin before routing to prevent DNS rebinding; native no-Origin clients and the published login/token contract remain supported.",
-    "REL-20261201-1 TUC upgrade: add per-turn authorization (POST /api/turns/authorize), turn grant revocation (POST /api/turns/:grantId/revoke), end-user usage controls (GET/POST /api/end-users/:endUserId/controls), optional TOKEN_SERVER_ADMIN_SECRET header protection, and real TCP tests (aligned with local tansr-publish/electron/token-server.zip sha256 a7a9ee432ba6cb7c6caf454d1acb3c7d0b287275cc7f1903c12cbf970cb5c989)."
+    "REL-20261202-1 TUC upgrade: add per-turn authorization (POST /api/turns/authorize), dual-channel separation with control-plane bootstrap (POST /api/token) for apps with requireTurnGrant enabled, real-time revocation (POST /api/users/:endUserId/revoke), end-user usage controls (PUT/GET /api/users/:endUserId/usage-control), optional TOKEN_SERVER_ADMIN_SECRET header protection, and real TCP tests (aligned with download.tansr.com/demo/electron/token-server.zip sha256 925119186eb8c5b10cabcbd9e3ed00f695a8cf9b73f4ccea9344f2b6211b4d72)."
   ],
   "notCopied": [
     ".env",

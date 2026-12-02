@@ -15,8 +15,8 @@
     "build": "tsc -p tsconfig.build.json && node scripts/build.mjs"
   },
   "dependencies": {
-    "@tansr/sdk": "0.24.0",
-    "@tansr/serve": "0.18.0"
+    "@tansr/sdk": "0.25.0",
+    "@tansr/serve": "0.19.0"
   },
   "devDependencies": {
     "@types/node": "22.18.6",

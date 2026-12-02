@@ -1,4 +1,4 @@
-import { createSession, defineTool } from '@tansr/sdk';
+import { createSession, defineTool, TurnAuthorizationDeniedError } from '@tansr/sdk';
 import type { AgentSession, CreateSessionOptions, SessionDrainResult } from '@tansr/sdk';
 import { platformFailure, ProductError } from './errors.ts';
 import type { ProductConfig } from './config.ts';
@@ -122,10 +122,16 @@ export async function analyze(input: AgentInput): Promise<RunResult> {
           throw platformError ?? new ProductError('overloaded', '服务当前容量过载，本次未执行业务写入，请稍后重试。', 503);
         }
         if (event.reason === 'authorization_revoked') {
-          throw platformError ?? new ProductError('authorization_revoked', '本轮授权已被应用撤销，请确认授权恢复后整条重放。', 403);
+          const pending = session.pendingReplay;
+          throw platformError ?? new ProductError('authorization_revoked', pending
+            ? `本轮（${pending.turnId}）授权已被应用撤销，已进入待重放状态，请确认授权恢复后显式整条重放。`
+            : '本轮授权已被应用撤销，请确认授权恢复后整条重放。', 403);
         }
         if (event.reason === 'usage_limit_reached') {
-          throw platformError ?? new ProductError('usage_limit_reached', '终端用户用量已达到应用限额，请调整限额后整条重放。', 429);
+          const pending = session.pendingReplay;
+          throw platformError ?? new ProductError('usage_limit_reached', pending
+            ? `本轮（${pending.turnId}）因终端用户用量达限中止，已进入待重放状态，请调整限额后显式整条重放。`
+            : '终端用户用量已达到应用限额，请调整限额后整条重放。', 429);
         }
         throw platformError ?? aborted();
       } else if (event.type === 'turn.completed') {
@@ -140,7 +146,17 @@ export async function analyze(input: AgentInput): Promise<RunResult> {
     const answer = session.messages().filter(message => message.role === 'assistant').at(-1);
     output = answer?.blocks.filter(block => block.t === 'text').map(block => block.text).join('\n') ?? '';
     if (!completed || !toolCalls || readIds.size !== input.records.length || !output.trim()) throw new ProductError('missing_evidence', '未获得真实工具读取与最终文本，不能确认分析成功。请使用支持工具调用的模型。');
-  } catch (error) { failure = platformError ?? (signal.aborted ? aborted() : error); }
+  } catch (error) {
+    if (error instanceof TurnAuthorizationDeniedError) {
+      failure = new ProductError(error.controlState === 'usage_limit_reached' ? 'usage_limit_reached' : 'authorization_revoked',
+        error.controlState === 'usage_limit_reached'
+          ? '终端用户用量已达到应用限额，请调整限额后显式整条重放。'
+          : '本轮未获应用授权，已进入待重放状态，请确认授权恢复后显式整条重放。',
+        error.controlState === 'usage_limit_reached' ? 429 : 403);
+    } else {
+      failure = platformError ?? (signal.aborted ? aborted() : error);
+    }
+  }
   finally {
     try { cleanup = await session.closeAsync({ timeoutMs: 30_000, flushStore: true }); transportCleanup = await drainTransport?.(30_000); }
     finally { releaseAbort(); await events.return?.(); }

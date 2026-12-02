@@ -236,10 +236,12 @@ async function mintAppToken(endUserId, ttlSeconds) {
 }
 
 /**
- * 终端换令牌入口:先过自家登录态(requireLogin),再以服务端会话里的
- * endUserId 换发——请求体一概不读(防盗要点 2/3)。
- * 只把 { token, expiresAt } 下发终端:appId 等平台侧元数据终端用不上,
- * 最小暴露面。
+ * 终端换令牌入口(控制面会话引导票 / 兼容会话票):先过自家登录态(requireLogin),
+ * 再以服务端会话里的 endUserId 换发——请求体一概不读(防盗要点 2/3)。
+ * - 当平台应用开启 requireTurnGrant=true 时，此端点签发的 grantScope='session' 令牌
+ *   仅作为控制面引导票用于 /t1/config 与 /t1/heartbeat，不可直接执行模型或非对话计费端点；
+ *   每轮执行必须再经 POST /api/turns/authorize 申请 grantScope='turn' 单轮短票。
+ * - 只把 { token, expiresAt } 下发终端:appId 等平台侧元数据终端用不上,最小暴露面。
  */
 app.post('/api/token', requireLogin, requireConfiguration, async (req, res) => {
   const policy = getUserPolicy(req.demoUser.endUserId);

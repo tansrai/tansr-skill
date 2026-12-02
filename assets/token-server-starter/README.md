@@ -44,13 +44,20 @@ The authentication and per-turn authorization contract:
 
 1. POST `/api/login` with JSON `{"username":"alice","password":"alice123"}`.
    It returns `{sessionId,endUserId}`; `bob/bob123` is the other official demo account.
-2. **Recommended (per-turn authorization, `@tansr/sdk >= 0.24.0`)**: pass an `authorizeTurn`
-   callback in `createSession(...)` that calls `POST /api/turns/authorize` with `x-demo-session`
-   and `{ turnId, sessionId }`. The server binds `endUserId` and authoritative `usageControl`
-   server-side, mints a single-turn short token (`grantScope: 'turn'`), and returns
-   `{ token, expiresAt, grantId?, turnId }` (or 403/429 when revoked / usage limit reached).
+2. **Recommended (per-turn authorization & dual-channel separation, `@tansr/sdk >= 0.25.0`)**:
+   - Control plane (`/t1/config`, `/t1/heartbeat`): obtain a session bootstrap token from `POST /api/token`
+     and pass it as `token` in `createSession(...)`. Even when the platform app enables
+     `requireTurnGrant: true`, the session bootstrap token continues to work for control-plane bootstrap
+     while execution endpoints (`/t1/exchange` and non-chat metered endpoints `/t1/images`, `/t1/videos`,
+     `/t1/tts`, `/t1/asr`, `/t1/search`, `/t1/fetch`) strictly require a `grantScope: 'turn'` token.
+   - Execution plane (every turn): pass an `authorizeTurn` callback in `createSession(...)` that calls
+     `POST /api/turns/authorize` with `x-demo-session` and `{ turnId, sessionId }`. The server binds
+     `endUserId` and authoritative `usageControl` server-side, mints a single-turn short token
+     (`grantScope: 'turn'`), and returns `{ token, expiresAt, grantId?, turnId }` (or normalized 403/429
+     `turn_not_authorized` / `usage_limit_reached`, causing the SDK to retain `session.pendingReplay`
+     for explicit `replayPendingTurn` / `discardPendingReplay`).
 3. **Compatible session token**: `POST /api/token` with `x-demo-session` continues to return
-   only `{ token, expiresAt }`.
+   only `{ token, expiresAt }` (sufficient when the app leaves `requireTurnGrant` disabled).
 4. **Local admin controls**: `POST /api/users/:endUserId/revoke` (calls `POST /v1/app-tokens/revoke`
    to immediately sever in-flight and future turns) and `PUT`/`GET /api/users/:endUserId/usage-control`
    (explicit `unlimited` or independent `input`/`output` limits + `resetUsage` / re-authorize).

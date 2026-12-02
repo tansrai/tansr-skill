@@ -11,7 +11,7 @@
 | 让已经写好的应用调用 Tansr | 按下文完成账号、应用和服务端配置，再按项目实际使用的 [SDK](sdk.md) 或 [Serve](serve-mobile.md) 接线。 |
 | 自己在终端使用 Tansr | 进入下文 CLI 步骤。CLI 不是安装 Skill 或开发所有应用的前置条件。 |
 
-2026-12-02 已核实 npm 正式包：`@tansr/sdk@0.24.0`、`@tansr/serve@0.18.0`、`@tansr/cli@0.15.0`（Linux x64/arm64 SEA 同日上架 `https://bash.tansr.com`）、`@tansr/api-client@0.7.0`（`latest` 与 `next` 同指）、`@tansr/protocol@0.5.0`，核心包要求 Node ≥ 22.19。实际发行、模板与各平台验收范围分别见 [compatibility.json](../compatibility.json)；构建时的状态不是用户新工程已经运行的证明。已有项目沿用锁文件，只有确认需要并验证影响后才升级。
+2026-12-02 已核实 npm 正式包：`@tansr/sdk@0.25.0`、`@tansr/serve@0.19.0`、`@tansr/cli@0.16.0`（Linux x64/arm64 SEA 同日上架 `https://bash.tansr.com`）、`@tansr/api-client@0.7.0`（`latest` 与 `next` 同指）、`@tansr/protocol@0.5.0`，核心包要求 Node ≥ 22.19。实际发行、模板与各平台验收范围分别见 [compatibility.json](../compatibility.json)；构建时的状态不是用户新工程已经运行的证明。已有项目沿用锁文件，只有确认需要并验证影响后才升级。
 
 ## 把自己的应用接到平台
 
@@ -43,7 +43,7 @@
 
 ## CLI 起步和日常使用
 
-确认 Node ≥ 22.19、操作系统与现有 CLI 版本；已安装就复用，不无故升级。本次已核实版本的新安装命令为 `npm install -g @tansr/cli@0.15.0`；这是 CLI 安装，不是 Skill 安装。Linux x64 / arm64 单文件可执行版（SEA `0.15.0`，ed25519 签名）已上架 `https://bash.tansr.com`（支持内置 `tansr update`）；Windows 与 macOS 仍以 npm 为官方安装渠道。CLI 命令叫 `tansr`，包叫 `@tansr/cli`。
+确认 Node ≥ 22.19、操作系统与现有 CLI 版本；已安装就复用，不无故升级。本次已核实版本的新安装命令为 `npm install -g @tansr/cli@0.16.0`；这是 CLI 安装，不是 Skill 安装。Linux x64 / arm64 单文件可执行版（SEA `0.16.0`，ed25519 签名）已上架 `https://bash.tansr.com`（支持内置 `tansr update`）；Windows 与 macOS 仍以 npm 为官方安装渠道。CLI 命令叫 `tansr`，包叫 `@tansr/cli`。
 
 1. 在本机运行 `tansr init`，用户自己完成向导要求的登录。使用 PAT 路径时，在实际控制台创建 PAT，再在本机掩码交互输入。不要把 PAT 发到聊天或放入 `--pat` 命令历史。CI 使用秘密环境变量 `TANSR_PAT`。自 `0.13.3` / `0.14.0` 起，本机凭据被服务端拒绝（`401` 或非 `license_required` 的 `403`）时会自动安全清理死凭据缓存并进入启动恢复页引导 `tansr init --fresh`（完整保留本地会话与记忆）。
 2. 平台模式下模型和价目由平台下发；不需要手写 provider。运行 `tansr doctor` 查看装配状态与三项记忆门控生效来源（`recallSelectorMode` / `anchorVerification` / `consolidationPressure`，对应单向退路环境变量 `TANSR_MEMORY_RECALL_SELECTOR_MODE` / `TANSR_MEMORY_ANCHOR_VERIFICATION` / `TANSR_MEMORY_CONSOLIDATION_PRESSURE`），再用 `tansr` 进入 TUI。
@@ -85,6 +85,6 @@ settings.json 为 JSONC，优先级由高到低是 managed → projectLocal → 
 
 给选择建议前查当前套餐、模型目录与服务端报价，并了解用户预计的应用数、活跃会话和用户规模。并发按当前服务端口径，不等于注册人数。用户没有估算时建议从小范围验证收集实际用量；不要假称已经有成本或转化实测。购买、充值和合同选择留给用户明确决定。
 
-发行核对：2026-12-02 的 npm 元数据及已下载、逐字节回读核验的 SDK 0.24.0 / Serve 0.18.0 / CLI 0.15.0 / API Client 0.7.0 / Protocol 0.5.0 发布包与 Linux x64/arm64 SEA 0.15.0；运行接口以目标项目已安装版本为准。模板状态以项目实际验证记录为准。
+发行核对：2026-12-02 的 npm 元数据及已下载、逐字节回读核验的 SDK 0.25.0 / Serve 0.19.0 / CLI 0.16.0 / API Client 0.7.0 / Protocol 0.5.0 发布包与 Linux x64/arm64 SEA 0.16.0；运行接口以目标项目已安装版本为准。模板状态以项目实际验证记录为准。
 
 使用入口：[CLI 起步](https://docs.tansr.com/getting-started/cli/) · [配置与 doctor](https://docs.tansr.com/cli/settings-and-doctor/) · [命令参考](https://docs.tansr.com/cli/commands/) · [账号](https://docs.tansr.com/support/account/) · [安全](https://docs.tansr.com/security/) · [套餐](https://www.tansr.com/sdk-pricing) · [计费](https://www.tansr.com/pricing)。本轮网页工具未能打开 Tansr 官网与部分文档入口；保留入口供实际访问，未据此声称已核实当前按钮、价格或账户状态。

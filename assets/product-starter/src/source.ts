@@ -9,7 +9,7 @@ import type { BusinessRecord } from './types.ts';
 import { stopOnPlatformFailure } from './platform-transport.ts';
 import type { TransportDrain } from './platform-transport.ts';
 
-export type Source = Pick<CreateSessionOptions, 'client' | 'model' | 'token' | 'baseUrl' | 'fetchImpl'> & { drain?: (timeoutMs: number) => Promise<TransportDrain> };
+export type Source = Pick<CreateSessionOptions, 'client' | 'model' | 'token' | 'baseUrl' | 'fetchImpl' | 'authorizeTurn'> & { drain?: (timeoutMs: number) => Promise<TransportDrain> };
 export type SourceFactory = (signal: AbortSignal, onFailure?: (error: ProductError) => void) => Promise<Source>;
 
 // This deterministic model consumes the actual SDK tool result. It cannot access

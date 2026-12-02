@@ -3,14 +3,14 @@
   "task": "TPB-01",
   "skill": {
     "name": "tansr",
-    "version": "0.2.0",
-    "status": "candidate-2026-12-02-rel-20261201-1-sync",
+    "version": "0.2.1",
+    "status": "candidate-2026-12-02-rel-20261202-1-sync",
     "license": "MIT",
     "publishedInstaller": {
       "packageName": "@tansr/skill",
-      "version": "0.2.0",
+      "version": "0.2.1",
       "status": "not-published-candidate-pending-release",
-      "snapshotAt": "2026-12-01T17:40:00.000Z",
+      "snapshotAt": "2026-12-02T09:30:00.000Z",
       "publicationStateIsBuildSnapshot": true,
       "currentRegistry": "https://registry.npmjs.org/@tansr%2fskill",
       "candidateTag": "next",
@@ -24,40 +24,40 @@
   "checkedAt": "2026-12-02",
   "source": {
     "originalCommit": "d103799",
-    "runtimeSourceCommit": "18a5b0145b518a9239fbba3b99b0be6da0654ca4",
+    "runtimeSourceCommit": "6c84f5fa14377b4aea0e001319b2948f7c6dedd9",
     "remote": null,
     "runtimeDocsCommit": "93a3e5e62abb876beae538380f56b0a444c5936c",
-    "releaseBatch": "REL-20261201-1"
+    "releaseBatch": "REL-20261202-1"
   },
   "packages": {
     "sdk": {
       "name": "@tansr/sdk",
-      "version": "0.24.0",
+      "version": "0.25.0",
       "node": ">=22.19",
       "license": "MIT",
       "registry": "https://registry.npmjs.org/@tansr%2fsdk",
-      "tarball": "https://registry.npmjs.org/@tansr/sdk/-/sdk-0.24.0.tgz",
-      "integrity": "sha512-RREHyz9cTzu0mPxSUHeE0HUltLECbUeKlK0Mq97X2FUfe8QXxdxNcLHeWjP24i6vyI7q82K88i8xMbPu5hTj4Q==",
+      "tarball": "https://registry.npmjs.org/@tansr/sdk/-/sdk-0.25.0.tgz",
+      "integrity": "sha512-mgC/bLosUkltJz4k7kTZo5ODWvr0xosMkphdU4OgLtB+iH3KK7eC/SkK3JRUelF6m/rfa98Wblm0d+jMLYp95w==",
       "integrityVerified": true
     },
     "serve": {
       "name": "@tansr/serve",
-      "version": "0.18.0",
+      "version": "0.19.0",
       "node": ">=22.19",
       "license": "MIT",
       "registry": "https://registry.npmjs.org/@tansr%2fserve",
-      "tarball": "https://registry.npmjs.org/@tansr/serve/-/serve-0.18.0.tgz",
-      "integrity": "sha512-NLeRHVdjr5jQ3jIAWAyPO5fmLSVRaglDfmIHuuBVEJP4fOCmZ6nol/SykSwKERU77oIZHbXtjbk2AvgFG8+GJg==",
+      "tarball": "https://registry.npmjs.org/@tansr/serve/-/serve-0.19.0.tgz",
+      "integrity": "sha512-jOWOKWcvNzUfDOdIvrAZ52GZRVqRsXEMOKow6jcFpPX5yPri7g6nuRCxnbBfzb+fiqlezY7yt0s+A7gp29RmDg==",
       "integrityVerified": true
     },
     "cli": {
       "name": "@tansr/cli",
-      "version": "0.15.0",
+      "version": "0.16.0",
       "node": ">=22.19",
       "license": "UNLICENSED",
       "registry": "https://registry.npmjs.org/@tansr%2fcli",
-      "tarball": "https://registry.npmjs.org/@tansr/cli/-/cli-0.15.0.tgz",
-      "integrity": "sha512-ZWo0oDbqDMnfShR/F2CEP+P/E4SBjoV5BUPEjPInF9JyRX/4wCjY1BVoPrvlWemoveb0FuPKEhD4oEEJaaadNA==",
+      "tarball": "https://registry.npmjs.org/@tansr/cli/-/cli-0.16.0.tgz",
+      "integrity": "sha512-5ww0Pn3F9DiXDFUp7y+I+Euz9V8wnuEebDjVcDjbOWmfscquV8g4T1MTK5vwo02U39VTne9SJVDFH4zXc+7HIA==",
       "integrityVerified": true,
       "seaDistribution": {
         "channel": "stable",
@@ -66,7 +66,7 @@
           "linux-x64",
           "linux-arm64"
         ],
-        "sequence": 1796144424961,
+        "sequence": 1796191366099,
         "keyId": "release-signing-v1"
       }
     },
@@ -97,7 +97,7 @@
   },
   "nativeCliAcceptance": {
     "platform": "windows-x64",
-    "version": "0.15.0",
+    "version": "0.16.0",
     "status": "isolated_registry_install_version_and_linux_x64_arm64_sea_live_updater_smoke_passed",
     "notVerified": [
       "TUI interactive",
@@ -106,28 +106,28 @@
       "macOS SEA",
       "Windows SEA"
     ],
-    "evidence": "archive/REL-20261201-1/readback-verification.json & archive/REL-20261201-1/sea/readback-oss.json"
+    "evidence": "doc/release/REL-SEA-0.16.0-回执-2026-12-02.md & doc/release/cli-0.16.0.md"
   },
   "templates": [
     {
       "id": "web",
       "directory": "assets/product-starter",
       "version": "0.2.0",
-      "scope": "Single-user loopback Web product; explicit offline or Tansr platform mode",
-      "localRuntime": "clean_install_tests_typecheck_lint_build_passed_on_sdk_0.24.0_serve_0.18.0",
-      "livePlatform": "historical_0.18.1_verified_not_rerun_on_0.24.0",
+      "scope": "Single-user loopback Web product; explicit offline or Tansr platform mode with TUC authorizeTurn / pendingReplay support",
+      "localRuntime": "clean_install_tests_56_of_56_typecheck_lint_build_passed_on_sdk_0.25.0_serve_0.19.0",
+      "livePlatform": "historical_0.18.1_verified_not_rerun_on_0.25.0",
       "liveEvidence": "archive/TPB-01-two-step-product/stage1/live/run-2026-10-07T14-18-36-994Z-6e249333/report.json",
       "liveScope": "One synthetic analysis; two model requests capped at 4000 output tokens each; no retries; prior failed attempts retained; monetary cost not returned",
       "dependencies": [
         {
           "name": "@tansr/sdk",
-          "range": "0.24.0",
-          "version": "0.24.0"
+          "range": "0.25.0",
+          "version": "0.25.0"
         },
         {
           "name": "@tansr/serve",
-          "range": "0.18.0",
-          "version": "0.18.0"
+          "range": "0.19.0",
+          "version": "0.19.0"
         }
       ]
     },
@@ -135,14 +135,14 @@
       "id": "node",
       "directory": "assets/feedback-starter",
       "version": "1.1.0",
-      "scope": "Node tool-loop example; no product UI",
-      "localRuntime": "clean_install_and_offline_sdk_0.24.0_tests_passed",
+      "scope": "Node tool-loop and TUC authorizeTurn/pendingReplay example; no product UI",
+      "localRuntime": "clean_install_and_offline_sdk_0.25.0_tuc_tests_passed",
       "livePlatform": "not_tested",
       "dependencies": [
         {
           "name": "@tansr/sdk",
-          "range": "0.24.0",
-          "version": "0.24.0"
+          "range": "0.25.0",
+          "version": "0.25.0"
         }
       ]
     },
@@ -150,8 +150,8 @@
       "id": "token-server",
       "directory": "assets/token-server-starter",
       "version": "0.1.1",
-      "scope": "Loopback developer login, short-token, and TUC per-turn authorization/usage-control backend for complete SDK clients",
-      "localRuntime": "real_loopback_http_auth_tuc_authorize_revoke_controls_readiness_origin_checks_passed_5_of_5",
+      "scope": "Loopback developer login, control-plane bootstrap token, and TUC per-turn authorization/usage-control backend for complete SDK clients",
+      "localRuntime": "real_loopback_http_auth_tuc_dual_channel_authorize_revoke_controls_readiness_origin_checks_passed_6_of_6",
       "livePlatform": "not_tested",
       "dependencies": [
         {
@@ -166,14 +166,14 @@
       "id": "serve",
       "directory": "assets/serve-starter",
       "version": "0.2.0",
-      "scope": "Loopback diskless Serve session starter (@tansr/serve >= 0.18.0) and companion developer login service",
-      "localRuntime": "published_0.18.0_diskless_tcp_auth_readiness_origin_checks_launcher_and_configuration_preservation_passed_6_of_6",
+      "scope": "Loopback diskless Serve session starter (@tansr/serve >= 0.19.0, authorizeTurn & pendingReplay /api) and companion developer login service",
+      "localRuntime": "published_0.19.0_diskless_tcp_auth_authorize_turn_pending_replay_readiness_origin_checks_launcher_and_configuration_preservation_passed_7_of_7",
       "livePlatform": "not_tested",
       "dependencies": [
         {
           "name": "@tansr/serve",
-          "range": ">=0.18.0",
-          "version": "0.18.0"
+          "range": ">=0.19.0",
+          "version": "0.19.0"
         },
         {
           "name": "@tansr/api-client",
@@ -253,7 +253,7 @@
       },
       "registry": {
         "source": "installer/hosts.mjs",
-        "packageVersion": "0.2.0",
+        "packageVersion": "0.2.1",
         "label": "Codex",
         "aliases": [],
         "installation": "directory",
@@ -275,7 +275,7 @@
         }
       },
       "currentCandidateHostValidation": {
-        "packageVersion": "0.2.0",
+        "packageVersion": "0.2.1",
         "project": "not_tested",
         "user": "not_tested",
         "boundary": "Previous observations remain under their original fields; no prior version or directory-only check certifies this candidate."
@@ -344,7 +344,7 @@
       },
       "registry": {
         "source": "installer/hosts.mjs",
-        "packageVersion": "0.2.0",
+        "packageVersion": "0.2.1",
         "label": "WorkBuddy",
         "aliases": [],
         "installation": "directory",
@@ -374,7 +374,7 @@
         ]
       },
       "currentCandidateHostValidation": {
-        "packageVersion": "0.2.0",
+        "packageVersion": "0.2.1",
         "project": "not_tested",
         "user": "not_tested",
         "boundary": "Previous observations remain under their original fields; no prior version or directory-only check certifies this candidate."
@@ -428,7 +428,7 @@
       },
       "registry": {
         "source": "installer/hosts.mjs",
-        "packageVersion": "0.2.0",
+        "packageVersion": "0.2.1",
         "label": "CodeBuddy",
         "aliases": [],
         "installation": "directory",
@@ -457,7 +457,7 @@
         ]
       },
       "currentCandidateHostValidation": {
-        "packageVersion": "0.2.0",
+        "packageVersion": "0.2.1",
         "project": "not_tested",
         "user": "not_tested",
         "boundary": "Previous observations remain under their original fields; no prior version or directory-only check certifies this candidate."
@@ -477,7 +477,7 @@
       },
       "registry": {
         "source": "installer/hosts.mjs",
-        "packageVersion": "0.2.0",
+        "packageVersion": "0.2.1",
         "label": "通用 Agent Skills 目录",
         "aliases": [
           "agents",
@@ -503,7 +503,7 @@
         }
       },
       "currentCandidateHostValidation": {
-        "packageVersion": "0.2.0",
+        "packageVersion": "0.2.1",
         "project": "not_tested",
         "user": "not_tested",
         "boundary": "Previous observations remain under their original fields; no prior version or directory-only check certifies this candidate."
@@ -523,7 +523,7 @@
       },
       "registry": {
         "source": "installer/hosts.mjs",
-        "packageVersion": "0.2.0",
+        "packageVersion": "0.2.1",
         "label": "Claude Code",
         "aliases": [
           "claude"
@@ -550,7 +550,7 @@
         }
       },
       "currentCandidateHostValidation": {
-        "packageVersion": "0.2.0",
+        "packageVersion": "0.2.1",
         "project": "not_tested",
         "user": "not_tested",
         "boundary": "Previous observations remain under their original fields; no prior version or directory-only check certifies this candidate."
@@ -570,7 +570,7 @@
       },
       "registry": {
         "source": "installer/hosts.mjs",
-        "packageVersion": "0.2.0",
+        "packageVersion": "0.2.1",
         "label": "Cursor",
         "aliases": [],
         "installation": "directory",
@@ -592,7 +592,7 @@
         }
       },
       "currentCandidateHostValidation": {
-        "packageVersion": "0.2.0",
+        "packageVersion": "0.2.1",
         "project": "not_tested",
         "user": "not_tested",
         "boundary": "Previous observations remain under their original fields; no prior version or directory-only check certifies this candidate."
@@ -612,7 +612,7 @@
       },
       "registry": {
         "source": "installer/hosts.mjs",
-        "packageVersion": "0.2.0",
+        "packageVersion": "0.2.1",
         "label": "TRAE 国内版 / TraeCode",
         "aliases": [
           "trae-cn",
@@ -637,7 +637,7 @@
         }
       },
       "currentCandidateHostValidation": {
-        "packageVersion": "0.2.0",
+        "packageVersion": "0.2.1",
         "project": "not_tested",
         "user": "not_tested",
         "boundary": "Previous observations remain under their original fields; no prior version or directory-only check certifies this candidate."
@@ -657,7 +657,7 @@
       },
       "registry": {
         "source": "installer/hosts.mjs",
-        "packageVersion": "0.2.0",
+        "packageVersion": "0.2.1",
         "label": "TraeCode CLI",
         "aliases": [
           "traecode-cli"
@@ -681,7 +681,7 @@
         }
       },
       "currentCandidateHostValidation": {
-        "packageVersion": "0.2.0",
+        "packageVersion": "0.2.1",
         "project": "not_tested",
         "user": "not_tested",
         "boundary": "Previous observations remain under their original fields; no prior version or directory-only check certifies this candidate."
@@ -701,7 +701,7 @@
       },
       "registry": {
         "source": "installer/hosts.mjs",
-        "packageVersion": "0.2.0",
+        "packageVersion": "0.2.1",
         "label": "Qoder 国际版 IDE / CLI",
         "aliases": [],
         "installation": "directory",
@@ -726,7 +726,7 @@
         }
       },
       "currentCandidateHostValidation": {
-        "packageVersion": "0.2.0",
+        "packageVersion": "0.2.1",
         "project": "not_tested",
         "user": "not_tested",
         "boundary": "Previous observations remain under their original fields; no prior version or directory-only check certifies this candidate."
@@ -746,7 +746,7 @@
       },
       "registry": {
         "source": "installer/hosts.mjs",
-        "packageVersion": "0.2.0",
+        "packageVersion": "0.2.1",
         "label": "Qoder 国内版 IDE",
         "aliases": [
           "lingma"
@@ -773,7 +773,7 @@
         }
       },
       "currentCandidateHostValidation": {
-        "packageVersion": "0.2.0",
+        "packageVersion": "0.2.1",
         "project": "not_tested",
         "user": "not_tested",
         "boundary": "Previous observations remain under their original fields; no prior version or directory-only check certifies this candidate."
@@ -793,7 +793,7 @@
       },
       "registry": {
         "source": "installer/hosts.mjs",
-        "packageVersion": "0.2.0",
+        "packageVersion": "0.2.1",
         "label": "ZCode Agent",
         "aliases": [],
         "installation": "directory",
@@ -813,7 +813,7 @@
         }
       },
       "currentCandidateHostValidation": {
-        "packageVersion": "0.2.0",
+        "packageVersion": "0.2.1",
         "project": "not_applicable",
         "user": "not_tested",
         "boundary": "Previous observations remain under their original fields; no prior version or directory-only check certifies this candidate."
@@ -833,7 +833,7 @@
       },
       "registry": {
         "source": "installer/hosts.mjs",
-        "packageVersion": "0.2.0",
+        "packageVersion": "0.2.1",
         "label": "Kimi Code",
         "aliases": [
           "kimi-code"
@@ -861,7 +861,7 @@
         "projectRoot": "git"
       },
       "currentCandidateHostValidation": {
-        "packageVersion": "0.2.0",
+        "packageVersion": "0.2.1",
         "project": "not_tested",
         "user": "not_tested",
         "boundary": "Previous observations remain under their original fields; no prior version or directory-only check certifies this candidate."
@@ -881,7 +881,7 @@
       },
       "registry": {
         "source": "installer/hosts.mjs",
-        "packageVersion": "0.2.0",
+        "packageVersion": "0.2.1",
         "label": "MiniMax Code CLI",
         "aliases": [
           "minimax-code",
@@ -914,7 +914,7 @@
         }
       },
       "currentCandidateHostValidation": {
-        "packageVersion": "0.2.0",
+        "packageVersion": "0.2.1",
         "project": "not_tested",
         "user": "not_tested",
         "boundary": "Previous observations remain under their original fields; no prior version or directory-only check certifies this candidate."
@@ -934,7 +934,7 @@
       },
       "registry": {
         "source": "installer/hosts.mjs",
-        "packageVersion": "0.2.0",
+        "packageVersion": "0.2.1",
         "label": "千问 Qwen Code",
         "aliases": [
           "qwen",
@@ -960,7 +960,7 @@
         }
       },
       "currentCandidateHostValidation": {
-        "packageVersion": "0.2.0",
+        "packageVersion": "0.2.1",
         "project": "not_tested",
         "user": "not_tested",
         "boundary": "Previous observations remain under their original fields; no prior version or directory-only check certifies this candidate."
@@ -980,7 +980,7 @@
       },
       "registry": {
         "source": "installer/hosts.mjs",
-        "packageVersion": "0.2.0",
+        "packageVersion": "0.2.1",
         "label": "飞书 aily SkillHub",
         "aliases": [
           "lark",
@@ -1001,7 +1001,7 @@
         }
       },
       "currentCandidateHostValidation": {
-        "packageVersion": "0.2.0",
+        "packageVersion": "0.2.1",
         "project": "not_applicable",
         "user": "not_applicable",
         "boundary": "Previous observations remain under their original fields; no prior version or directory-only check certifies this candidate."
@@ -1021,7 +1021,7 @@
       },
       "registry": {
         "source": "installer/hosts.mjs",
-        "packageVersion": "0.2.0",
+        "packageVersion": "0.2.1",
         "label": "腾讯元宝 Agent",
         "aliases": [
           "元宝"
@@ -1040,7 +1040,7 @@
         }
       },
       "currentCandidateHostValidation": {
-        "packageVersion": "0.2.0",
+        "packageVersion": "0.2.1",
         "project": "not_applicable",
         "user": "not_applicable",
         "boundary": "Previous observations remain under their original fields; no prior version or directory-only check certifies this candidate."
@@ -1060,7 +1060,7 @@
       },
       "registry": {
         "source": "installer/hosts.mjs",
-        "packageVersion": "0.2.0",
+        "packageVersion": "0.2.1",
         "label": "豆包 Agent",
         "aliases": [
           "豆包"
@@ -1079,7 +1079,7 @@
         }
       },
       "currentCandidateHostValidation": {
-        "packageVersion": "0.2.0",
+        "packageVersion": "0.2.1",
         "project": "not_applicable",
         "user": "not_applicable",
         "boundary": "Previous observations remain under their original fields; no prior version or directory-only check certifies this candidate."
@@ -1099,7 +1099,7 @@
       },
       "registry": {
         "source": "installer/hosts.mjs",
-        "packageVersion": "0.2.0",
+        "packageVersion": "0.2.1",
         "label": "火山引擎 Agent",
         "aliases": [
           "volcano",
@@ -1119,7 +1119,7 @@
         }
       },
       "currentCandidateHostValidation": {
-        "packageVersion": "0.2.0",
+        "packageVersion": "0.2.1",
         "project": "not_applicable",
         "user": "not_applicable",
         "boundary": "Previous observations remain under their original fields; no prior version or directory-only check certifies this candidate."
@@ -1139,7 +1139,7 @@
       },
       "registry": {
         "source": "installer/hosts.mjs",
-        "packageVersion": "0.2.0",
+        "packageVersion": "0.2.1",
         "label": "TRAE 国际版",
         "aliases": [],
         "installation": "manual",
@@ -1156,7 +1156,7 @@
         }
       },
       "currentCandidateHostValidation": {
-        "packageVersion": "0.2.0",
+        "packageVersion": "0.2.1",
         "project": "not_applicable",
         "user": "not_applicable",
         "boundary": "Previous observations remain under their original fields; no prior version or directory-only check certifies this candidate."
@@ -1167,8 +1167,8 @@
     {
       "id": "node-web",
       "releasedDemo": {
-        "serve": "0.15.0",
-        "apiClient": "0.4.0",
+        "serve": "0.19.0",
+        "apiClient": "0.7.0",
         "url": "https://download.tansr.com/demo/android/serve-demo.zip"
       },
       "protocol": "/api",
@@ -1182,7 +1182,7 @@
       "status": "public-demo-static-verified; formal-serve015-controlled-legacy-runtime-paired-with-android040; public-demo-login-and-device-runtime-unverified",
       "controlledPairingEvidence": "archive/TPB-01-two-step-product/stage1/serve-pairing/attempt-20261007T143237530Z/consumer-receipt.json",
       "currentPublishedRuntime": {
-        "serve": "0.18.0",
+        "serve": "0.19.0",
         "apiClient": "0.7.0",
         "protocol": "0.5.0"
       }
@@ -1190,11 +1190,11 @@
     {
       "id": "electron",
       "releasedDemo": {
-        "sdk": "0.17.0",
-        "electron": "44.1.0",
+        "sdk": "0.25.0",
+        "electron": "44.0.0",
         "url": "https://download.tansr.com/demo/electron/electron.zip"
       },
-      "localDemoSdk": "0.24.0",
+      "localDemoSdk": "0.25.0",
       "protocol": "full SDK in main process; named IPC; not Serve",
       "reuse": [
         "SessionView",
@@ -1234,12 +1234,12 @@
       },
       "evidence": "archive/TPB-01-two-step-product/stage1/platform-electron/consumer-report.json",
       "localPortableDistribution": {
-        "task": "ELECTRON-SYNC-20261202",
-        "sdk": "0.24.0",
+        "task": "REL-20261202-ELECTRON-SYNC",
+        "sdk": "0.25.0",
         "electron": "44.0.0",
         "standaloneTests": 66,
         "signed": false,
-        "note": "Rebuilt locally in tansr-publish/electron against published @tansr/sdk@0.24.0 (with TUC token-server); public download.tansr.com URL remains separate until uploaded."
+        "note": "Rebuilt against published @tansr/sdk@0.25.0 (with TUC dual-channel token-server) and uploaded + SHA-256 readback verified on https://download.tansr.com/demo/electron/ on 2026-12-02."
       }
     },
     {
@@ -1440,8 +1440,8 @@
     },
     {
       "url": "https://download.tansr.com/demo/android/serve-demo.zip",
-      "bytes": 106339,
-      "sha256": "8ab5e120966db862c224bdfa9b8bdee7281d95beff444560d7c4d96f595d3bc9"
+      "bytes": 486227,
+      "sha256": "e15100ff4fa32af166ea543c15fa6ae252b319cbb82128a79fc3391b86707490"
     },
     {
       "url": "https://download.tansr.com/demo/ios/ios-demo.zip",
@@ -1460,8 +1460,8 @@
     },
     {
       "url": "https://download.tansr.com/demo/electron/electron.zip",
-      "bytes": 192945,
-      "sha256": "345cff2d2c3d370f25eba2801d8f1cba6e2cde3960e361ea4f32e09ff634cb42"
+      "bytes": 258036,
+      "sha256": "f396a696b0de20d57f61f86ec2ae92bc0bb0758c7641775da546adf2bc903b01"
     }
   ],
   "policy": {
@@ -1492,7 +1492,7 @@
   "hostRegistry": {
     "source": "installer/hosts.mjs",
     "checkedAt": "2026-10-08",
-    "candidatePackageVersion": "0.2.0",
+    "candidatePackageVersion": "0.2.1",
     "status": "directory-installation-contracts-and-manual-guidance; not-host-loading-certification",
     "directoryProfiles": [
       "generic",

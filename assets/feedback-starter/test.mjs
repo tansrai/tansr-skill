@@ -5,7 +5,7 @@ import { readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 import { tmpdir } from 'node:os';
-import { createSession } from '@tansr/sdk';
+import { createSession, TurnAuthorizationDeniedError } from '@tansr/sdk';
 
 function scripted(mode, onRequest = () => {}) {
   let calls = 0;
@@ -174,4 +174,55 @@ configFiles.set(managedFile, configFor('syntheticManaged'));
 assert.equal(await configuredModel(), 'syntheticManaged-model', 'Managed configuration must retain precedence over project layers');
 const rows = JSON.parse(await readFile(new URL('./feedback.json', import.meta.url), 'utf8'));
 assert.equal(new Set(rows.map(row => row.id)).size, 6);
-console.log('PASS: actual SDK tool loop, final history with prior turns, delayed persistence, missing-tool rejection, provider failure, terminal reason, cancellation, persistence failure with recovery handle and original cause, resource completion, CLI project anchoring and synthetic config precedence. No live model or real user configuration was used.');
+
+// TUC 按轮授权：authorizeTurn 拒绝时零模型调用并保留 pendingReplay，恢复后显式整条重放，亦支持显式放弃。
+let tucAllowed = false;
+let tucModelCalls = 0;
+const tucSession = await createSession({
+  client: {
+    async *stream() {
+      tucModelCalls++;
+      yield { t: 'message_start', model: 'offline-tuc' };
+      yield { t: 'block_start', index: 0, block: { t: 'text', text: '' } };
+      yield { t: 'text_delta', index: 0, text: '受控重放完成。' };
+      yield { t: 'block_stop', index: 0 };
+      yield { t: 'message_stop', stopReason: 'end_turn' };
+    },
+  },
+  model: { provider: 'test', model: 'offline-tuc' },
+  tools: { builtin: [] },
+  authorizeTurn: async () => {
+    if (!tucAllowed) {
+      throw new TurnAuthorizationDeniedError('usage cap reached', {
+        controlState: 'usage_limit_reached',
+        reason: 'output_limit_reached',
+        dimension: 'output',
+      });
+    }
+    return { token: 'synthetic-turn-token', expiresAt: new Date(Date.now() + 60_000).toISOString() };
+  },
+});
+try {
+  tucSession.send('受控轮测试');
+  await tucSession.idle();
+  assert.equal(tucModelCalls, 0);
+  assert.equal(tucSession.pendingReplay?.status, 'replay_required');
+  assert.equal(tucSession.pendingReplay?.controlState, 'usage_limit_reached');
+
+  tucAllowed = true;
+  await tucSession.replayPendingTurn();
+  await tucSession.idle();
+  assert.ok(tucModelCalls >= 1);
+  assert.equal(tucSession.pendingReplay, null);
+
+  tucAllowed = false;
+  tucSession.send('丢弃受控轮测试');
+  await tucSession.idle();
+  assert.equal(tucSession.pendingReplay?.status, 'replay_required');
+  tucSession.discardPendingReplay();
+  assert.equal(tucSession.pendingReplay, null);
+} finally {
+  assert.equal((await tucSession.closeAsync()).status, 'completed');
+}
+
+console.log('PASS: actual SDK tool loop, TUC authorizeTurn/pendingReplay/replayPendingTurn/discardPendingReplay, final history with prior turns, delayed persistence, missing-tool rejection, provider failure, terminal reason, cancellation, persistence failure with recovery handle and original cause, resource completion, CLI project anchoring and synthetic config precedence. No live model or real user configuration was used.');
